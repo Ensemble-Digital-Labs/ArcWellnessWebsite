@@ -10,14 +10,14 @@
     ],
     "excerpt": "When the most wonderful time of the year becomes the busiest, your body may be asking for a little more care.",
     "publishedAt": "04 Dec 2026",
-    "imageSrc": "/assets/insights/holiday-stress-is-still-stress/featured.webp?v=20261130",
+    "imageSrc": "/assets/insights/holiday-stress-is-still-stress/featured.png?v=20261130b",
     "imageAlt": "A smiling couple in winter coats and knit hats walking together through a snowy forest",
     "seo": {
       "title": "Holiday Stress Is Still Stress: How to Protect Your Health",
       "description": "Holiday stress affects sleep, digestion, mood, and energy. Learn simple ways to protect your routine, set boundaries, and rest this season with Arc Wellness.",
       "schemaHeadline": "Holiday Stress Is Still Stress",
       "schemaDescription": "Holiday stress affects sleep, digestion, mood, and energy. Learn simple ways to protect your routine, set boundaries, and rest this season with Arc Wellness.",
-      "schemaImage": "/assets/insights/holiday-stress-is-still-stress/featured.webp?v=20261130",
+      "schemaImage": "/assets/insights/holiday-stress-is-still-stress/featured.png?v=20261130b",
       "focusKeyword": "holiday stress",
       "secondaryKeywords": [
         "stress response",
@@ -49,7 +49,7 @@
     },
     "article": {
       "overviewImage": {
-        "src": "/assets/insights/holiday-stress-is-still-stress/featured.webp?v=20261130",
+        "src": "/assets/insights/holiday-stress-is-still-stress/featured.png?v=20261130b",
         "alt": "A smiling couple in winter coats and knit hats walking together through a snowy forest"
       },
       "overview": [
@@ -60,7 +60,7 @@
         {
           "title": "When Celebration Becomes a Stress Response",
           "image": {
-            "src": "/assets/insights/holiday-stress-is-still-stress/stress-response.webp?v=20261130",
+            "src": "/assets/insights/holiday-stress-is-still-stress/stress-response.png?v=20261130b",
             "alt": "A woman with her eyes closed holding a mug, seated in front of a softly lit Christmas tree"
           },
           "body": [
@@ -85,7 +85,7 @@
         {
           "title": "A Little Care Goes a Long Way",
           "image": {
-            "src": "/assets/insights/holiday-stress-is-still-stress/self-care.webp?v=20261130",
+            "src": "/assets/insights/holiday-stress-is-still-stress/self-care.png?v=20261130b",
             "alt": "A notebook titled Holiday Self-Care with checked items for sleep, movement, balanced meals, boundaries, and rest"
           },
           "body": [
@@ -101,7 +101,7 @@
         {
           "title": "Rest Is Part of the Celebration",
           "image": {
-            "src": "/assets/insights/holiday-stress-is-still-stress/restful-sleep.webp?v=20261130",
+            "src": "/assets/insights/holiday-stress-is-still-stress/restful-sleep.png?v=20261130b",
             "alt": "A man sleeping in bed beside a warm lamp, with a small Christmas tree glowing in the background"
           },
           "body": [
@@ -122,8 +122,14 @@
           "Your health doesn't take a holiday, and [caring for yourself](/programs) doesn't mean stepping away from the celebration. It means giving yourself the energy, patience, and presence to actually enjoy it.",
           "**Because the greatest gift we can bring to the holidays isn't a perfectly prepared celebration. It's being well enough, rested enough, and present enough to enjoy the people gathered around us.**",
           "From the [Arc Wellness](/) family to yours, may this holiday season be filled with meaningful moments, gentle pauses, and plenty of room for joy."
-        ]
+        ],
+        "cta": {
+          "lead": "Ready to protect your health through the holidays?",
+          "body": "Book a consultation with Arc Wellness to talk through sleep, stress, and habits that support recovery.",
+          "label": "Book a consultation"
+        }
       },
+      "primaryCtaLabel": "Book a consultation",
       "faq": {
         "title": "Frequently Asked Questions",
         "items": [
@@ -195,7 +201,10 @@
       "The cookies don't have to be perfectly decorated. The gifts don't need elaborate wrapping. The house doesn't have to look like a magazine cover. And every minute of December doesn't need to be filled.",
       "Your health doesn't take a holiday, and [caring for yourself](/programs) doesn't mean stepping away from the celebration. It means giving yourself the energy, patience, and presence to actually enjoy it.",
       "**Because the greatest gift we can bring to the holidays isn't a perfectly prepared celebration. It's being well enough, rested enough, and present enough to enjoy the people gathered around us.**",
-      "From the [Arc Wellness](/) family to yours, may this holiday season be filled with meaningful moments, gentle pauses, and plenty of room for joy.",
+          "From the [Arc Wellness](/) family to yours, may this holiday season be filled with meaningful moments, gentle pauses, and plenty of room for joy.",
+      "Ready to protect your health through the holidays?",
+      "Book a consultation with Arc Wellness to talk through sleep, stress, and habits that support recovery.",
+      "Book a consultation",
       "Frequently Asked Questions",
       "Can enjoyable holiday activities still cause stress?",
       "Yes. Your body doesn’t always distinguish between things you’re excited about and things you’re worried about. Traveling, hosting, shopping, and celebrating may be enjoyable, but they still require physical and mental energy, and without enough recovery your body begins to feel the effects.",
