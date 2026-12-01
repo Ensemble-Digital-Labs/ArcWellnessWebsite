@@ -154,8 +154,14 @@
           "This winter, instead of asking what you can take to boost your immune system, consider what you can do to better support it.",
           "You may find that the answer isn't waiting on a supplement shelf. It may already be in your kitchen, your daily walk, or the extra hour of sleep you've been putting off.",
           "From all of us at [Arc Wellness](/), here's to a winter filled with nourishment, rest, and good health."
-        ]
+        ],
+        "cta": {
+          "lead": "Want help supporting your immune health this winter?",
+          "body": "Book a consultation with Arc Wellness to look at sleep, nutrition, and whether testing or supplements make sense for you.",
+          "label": "Book a consultation"
+        }
       },
+      "primaryCtaLabel": "Book a consultation",
       "faq": {
         "title": "Frequently Asked Questions",
         "items": [
@@ -255,6 +261,9 @@
       "This winter, instead of asking what you can take to boost your immune system, consider what you can do to better support it.",
       "You may find that the answer isn't waiting on a supplement shelf. It may already be in your kitchen, your daily walk, or the extra hour of sleep you've been putting off.",
       "From all of us at [Arc Wellness](/), here's to a winter filled with nourishment, rest, and good health.",
+      "Want help supporting your immune health this winter?",
+      "Book a consultation with Arc Wellness to look at sleep, nutrition, and whether testing or supplements make sense for you.",
+      "Book a consultation",
       "Frequently Asked Questions",
       "Can you actually boost your immune system?",
       "You don't necessarily want an immune system that works harder or reacts more aggressively. You want one that functions appropriately, responding when needed and settling down when the threat has passed. There is no magic formula, but sleep, nourishing food, movement, hydration, and stress management all support your body's natural defenses.",
