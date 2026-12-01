@@ -10,14 +10,14 @@
     ],
     "excerpt": "Take a moment to appreciate how far you've come before the next list of resolutions begins.",
     "publishedAt": "25 Dec 2026",
-    "imageSrc": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201",
-    "imageAlt": "A quiet winter moment of reflection before the new year",
+    "imageSrc": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201b",
+    "imageAlt": "People sharing a warm, unhurried moment together",
     "seo": {
       "title": "Before You Make a New Year's Resolution | Arc Wellness",
       "description": "Before setting New Year's resolutions, take a moment to reflect. Learn how to look back with kindness, listen to your body, and begin the new year your way.",
       "schemaHeadline": "Before You Make a New Year's Resolution...",
       "schemaDescription": "Before setting New Year's resolutions, take a moment to reflect. Learn how to look back with kindness, listen to your body, and begin the new year your way.",
-      "schemaImage": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201",
+      "schemaImage": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201b",
       "focusKeyword": "New Year's resolution",
       "secondaryKeywords": [
         "New Year health goals",
@@ -48,8 +48,8 @@
     },
     "article": {
       "overviewImage": {
-        "src": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201",
-        "alt": "A quiet winter moment of reflection before the new year"
+        "src": "/assets/insights/before-you-make-a-new-years-resolution/featured.png?v=20261201b",
+        "alt": "People sharing a warm, unhurried moment together"
       },
       "closingLine": "Take a moment to appreciate how far you've come.",
       "overview": [
@@ -87,8 +87,8 @@
         {
           "title": "Somewhere Along the Way, Did You Lose a Little of Yourself?",
           "image": {
-            "src": "/assets/insights/before-you-make-a-new-years-resolution/connection.png?v=20261201",
-            "alt": "People sharing a warm, unhurried moment together"
+            "src": "/assets/insights/before-you-make-a-new-years-resolution/connection.png?v=20261201b",
+            "alt": "A quiet winter moment of reflection before the new year"
           },
           "body": [
             "Sometimes our reflection reveals something that has very little to do with a number on the scale, a wrinkle in the mirror, or the results of a laboratory test.",
