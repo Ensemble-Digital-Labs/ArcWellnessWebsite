@@ -3,6 +3,7 @@
  * `null` = show every blog.
  */
 export const PUBLISHED_BLOG_SLUGS: ReadonlySet<string> | null = new Set([
+  "before-you-make-a-new-years-resolution",
   "healthy-aging-beyond-looking-younger",
   "winter-immune-system-what-actually-helps",
   "holiday-stress-is-still-stress",
