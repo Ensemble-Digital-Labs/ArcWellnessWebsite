@@ -180,21 +180,75 @@ function run(cmd, args, env = {}) {
   }
 }
 
+function requireExplicitContentSource() {
+  const source = (process.env.CONTENT_SOURCE || "").trim().toLowerCase();
+  if (source !== "json" && source !== "sanity") {
+    throw new Error(
+      'CONTENT_SOURCE must be set explicitly to "json" or "sanity" for GoDaddy builds.',
+    );
+  }
+  return source;
+}
+
+function injectCmsRedirectsIntoHtaccess(htaccessPath) {
+  const redirectsFile = path.join(root, "data/cms-snapshot/redirects.json");
+  if (!existsSync(redirectsFile)) return;
+  const redirects = JSON.parse(readFileSync(redirectsFile, "utf8"));
+  if (!Array.isArray(redirects) || redirects.length === 0) return;
+
+  const lines = [
+    "  # ——— CMS blog redirects (generated; do not edit by hand) ———",
+  ];
+  for (const redirect of redirects) {
+    const fromSlug = String(redirect.fromSlug || "");
+    const toPath = String(redirect.toPath || "");
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(fromSlug)) {
+      throw new Error(`Unsafe CMS redirect fromSlug: ${fromSlug}`);
+    }
+    const dest = toPath.endsWith("/") ? toPath : `${toPath}/`;
+    if (!/^\/[A-Za-z0-9/_-]*$/.test(dest)) {
+      throw new Error(`Unsafe CMS redirect destination: ${dest}`);
+    }
+    lines.push(`  RewriteRule ^blogs/${fromSlug}/?$ ${dest} [L,R=301]`);
+  }
+  lines.push("");
+
+  let htaccess = readFileSync(htaccessPath, "utf8");
+  const marker = "  # ——— Trailing slash for exported folders";
+  if (!htaccess.includes(marker)) {
+    throw new Error("Could not find htaccess insertion point for CMS redirects");
+  }
+  if (htaccess.includes("CMS blog redirects (generated")) {
+    return;
+  }
+  htaccess = htaccess.replace(marker, `${lines.join("\n")}${marker}`);
+  writeFileSync(htaccessPath, htaccess);
+  console.log(`Injected ${redirects.length} CMS redirects into .htaccess`);
+}
+
 try {
   console.log("=== GoDaddy static export ===");
+  requireExplicitContentSource();
+  run("npm", ["run", "content:sync"], {
+    REQUIRE_EXPLICIT_CONTENT_SOURCE: "1",
+  });
+
   moveAside("src/app/admin");
   moveAside("src/app/api");
+  moveAside("src/app/preview");
 
   const outDir = path.join(root, "out");
   if (existsSync(outDir)) rmSync(outDir, { recursive: true, force: true });
 
   // Use webpack: Next 16 defaults to Turbopack, which breaks next/font/google in CI.
+  // Skip package.json `build` (already synced above) — call next directly.
   run("npx", ["next", "build", "--webpack"], {
     GODADDY_STATIC: "1",
     NEXT_PUBLIC_STATIC_EXPORT: "1",
     NEXT_PUBLIC_SITE_URL: "https://arcwellness.net",
     NEXT_PUBLIC_GTM_ID: GTM_ID,
     NODE_ENV: "production",
+    REQUIRE_EXPLICIT_CONTENT_SOURCE: "1",
   });
 
   injectGtmIntoOutDir(outDir, GTM_ID);
@@ -205,6 +259,7 @@ try {
     throw new Error("Missing deploy/godaddy/.htaccess");
   }
   copyFileSync(htaccessSrc, htaccessDest);
+  injectCmsRedirectsIntoHtaccess(htaccessDest);
 
   writeFileSync(
     path.join(outDir, "DEPLOY.txt"),
@@ -228,9 +283,9 @@ try {
       "  and immediately after <body> (Search Console verification).",
       "  Verifying account must have Publish/Admin on that GTM container.",
       "",
-      "NOTE: /admin and /api/admin are NOT included. Those need Node",
-      "hosting (e.g. the existing Netlify deploy). Blog content in this",
-      "build is frozen from data/insights-entries.json at build time.",
+      "NOTE: /admin, /api/admin, and /preview are NOT included. Those need",
+      "Node hosting (e.g. the existing Netlify deploy). Blog content in this",
+      "build is frozen from CONTENT_SOURCE at build time (json or sanity snapshot).",
       "",
     ].join("\n"),
   );

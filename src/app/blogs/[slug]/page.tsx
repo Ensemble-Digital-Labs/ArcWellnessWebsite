@@ -210,7 +210,10 @@ export default async function BlogsArticlePage({ params }: PageProps) {
     <ArcMarketingShell>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          // Escape `<` so CMS text cannot break out of the script tag.
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <InsightDetailContent entry={entry} />
     </ArcMarketingShell>

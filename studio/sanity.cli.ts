@@ -10,5 +10,6 @@ export default defineCliConfig({
   studioHost: "arc-wellness",
   deployment: {
     autoUpdates: false,
+    appId: "muvxv78gko191dexfiqcv1sd",
   },
 });

@@ -33,6 +33,12 @@
 !/scripts/resolve-deploy-parent-issue.mjs
 !/scripts/import-insights-to-sanity.mts
 !/scripts/test-sanity-roundtrip.mts
+!/scripts/content-sync.mts
+!/scripts/test-cms-rules.mts
+
+# Sanity CMS build snapshot + downloaded images
+/data/cms-snapshot/
+/public/assets/insights/cms/
 
 # Sanity Studio (standalone package)
 /studio/node_modules
