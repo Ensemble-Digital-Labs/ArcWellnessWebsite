@@ -28,8 +28,6 @@ import { ARC_PINNED_CLEAR_BELOW_LOGO } from "@/lib/arc-layout";
 import { cn } from "@/lib/utils";
 import { ArcSectionSeamBlend } from "@/components/arc/ArcSectionSeamBlend";
 import { ArcWindowFrame } from "@/components/arc/ArcWindowFrame";
-import { isPublishedBlog } from "@/lib/publishedBlogSlugs";
-
 
 const DEFAULT_EDUCATION_MASTHEAD: ArcLibraryMastheadCopy =
   libraryEducationPage.masthead;
@@ -99,16 +97,14 @@ function distributeToColumns(items: readonly InsightEntry[], columnCount: number
   return columns;
 }
 
-function isFeedVisibleEntry(entry: InsightEntry): boolean {
-  return entry.kind !== "blog" || isPublishedBlog(entry.slug);
-}
-
 function getCounts(entries: readonly InsightEntry[]) {
-  const visible = entries.filter(isFeedVisibleEntry);
+  // Entries are already allowlist-filtered by the server page. Do not call
+  // isPublishedBlog here — CONTENT_SOURCE is not available in the client bundle,
+  // so it would wrongly fall back to the JSON slug allowlist.
   return {
-    all: visible.length,
-    blog: visible.filter((e) => e.kind === "blog").length,
-    caseStudy: visible.filter((e) => e.kind === "case-study").length,
+    all: entries.length,
+    blog: entries.filter((e) => e.kind === "blog").length,
+    caseStudy: entries.filter((e) => e.kind === "case-study").length,
   };
 }
 
@@ -500,7 +496,7 @@ export function ArcInsightsFeedSection({
   const filtered = useMemo(() => {
     const byTab =
       filter === "all" ? entries : entries.filter((e) => e.kind === filter);
-    return sortInsightEntriesLatestFirst(byTab.filter(isFeedVisibleEntry));
+    return sortInsightEntriesLatestFirst(byTab);
   }, [entries, filter]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / INSIGHTS_PAGE_SIZE));
