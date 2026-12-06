@@ -29,7 +29,8 @@ function normalizeFigure(figure: SanityFigure | undefined): SanityFigure | undef
   const id = asset?._ref || asset?._id;
   if (!id) return figure;
   return {
-    ...figure,
+    _type: "image",
+    alt: figure.alt,
     asset: { _type: "reference", _ref: id },
   };
 }
@@ -104,13 +105,13 @@ export default async function PreviewPage({ searchParams }: PageProps) {
     post = await client.fetch(
       `*[_id in [$id, "drafts." + $id]] | order(_updatedAt desc)[0]{
         ...,
-        mainImage{ alt, asset },
-        overviewImage{ alt, asset },
-        schemaImage{ alt, asset },
+        mainImage{ alt, asset->{ _id } },
+        overviewImage{ alt, asset->{ _id } },
+        schemaImage{ alt, asset->{ _id } },
         sections[]{
           ...,
-          image{ alt, asset },
-          images[]{ alt, asset }
+          image{ alt, asset->{ _id } },
+          images[]{ alt, asset->{ _id } }
         }
       }`,
       { id },
