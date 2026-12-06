@@ -1,0 +1,56 @@
+# Weekly backup of *published* production Sanity content (no drafts, no API token).
+# Artifact retention is short — this is an operational safety net, not long-term archive.
+
+name: Backup CMS content
+
+on:
+  schedule:
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync published production content (public API, no token)
+        env:
+          CONTENT_SOURCE: sanity
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: production
+          CMS_INCLUDE_FUTURE: "false"
+          CMS_MIN_POSTS: ${{ vars.CMS_MIN_POSTS }}
+          REQUIRE_EXPLICIT_CONTENT_SOURCE: "1"
+        run: |
+          if [ -z "${SANITY_PROJECT_ID}" ]; then
+            echo "::error::Set production environment variable SANITY_PROJECT_ID"
+            exit 1
+          fi
+          npm run content:sync
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: cms-production-backup-${{ github.run_id }}
+          path: |
+            data/cms-snapshot/
+            public/assets/insights/cms/
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,199 @@
+# Sanity Publish (production dataset) → rebuild GoDaddy from the *approved* live code SHA.
+# Called by the production Sanity webhook (workflow_dispatch) and a daily Chicago schedule.
+# Never builds unapproved commits from the tip of main.
+
+name: Publish content
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Shortly after midnight America/Chicago year-round (CST=UTC-6, CDT=UTC-5).
+    # Job skips unless the Chicago hour is 00.
+    - cron: "20 5 * * *"
+    - cron: "20 6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  coalesce:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: publish-content-coalesce
+      cancel-in-progress: true
+    steps:
+      - name: Wait for burst of Studio publishes to settle
+        run: sleep 90
+
+  publish:
+    needs: [coalesce]
+    if: |
+      always() &&
+      !cancelled() &&
+      (needs.coalesce.result == 'success' || needs.coalesce.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: production
+      url: https://arcwellness.net
+    concurrency:
+      group: godaddy-production
+      cancel-in-progress: false
+    steps:
+      - name: Only run from main
+        run: |
+          if [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            echo "::error::Publish content only runs from the main branch (got ${{ github.ref }})"
+            exit 1
+          fi
+
+      - name: Chicago midnight gate (schedule only)
+        if: github.event_name == 'schedule'
+        run: |
+          hour="$(TZ=America/Chicago date +%H)"
+          echo "America/Chicago hour=${hour}"
+          if [ "${hour}" != "00" ]; then
+            echo "Skipping scheduled run — not the midnight hour in Chicago"
+            echo "skip=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Require CONTENT_SOURCE=sanity
+        if: env.skip != 'true'
+        env:
+          CONTENT_SOURCE: ${{ vars.CONTENT_SOURCE }}
+        run: |
+          if [ "${CONTENT_SOURCE}" != "sanity" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ]; then
+              echo "CONTENT_SOURCE=${CONTENT_SOURCE:-unset}; skipping scheduled publish until launch"
+              echo "skip=true" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "::error::Set production environment variable CONTENT_SOURCE=sanity before using Publish content"
+            exit 1
+          fi
+
+      - name: Checkout workflow tooling (current main)
+        if: env.skip != 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+
+      - name: Preserve FTP helpers from this workflow commit
+        if: env.skip != 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/godaddy-tools/scripts"
+          cp scripts/godaddy-ftp.sh scripts/read-deploy-info.mjs scripts/write-deploy-info.mjs \
+            "$RUNNER_TEMP/godaddy-tools/scripts/"
+          chmod +x "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh"
+
+      - name: Install lftp
+        if: env.skip != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+
+      - name: Download live deploy-info.json via FTP
+        if: env.skip != 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
+        run: |
+          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh" \
+            download-deploy-info "$RUNNER_TEMP/live-deploy-info.json"
+
+      - name: Read live deploy-info
+        if: env.skip != 'true'
+        id: live
+        run: node "$RUNNER_TEMP/godaddy-tools/scripts/read-deploy-info.mjs" "$RUNNER_TEMP/live-deploy-info.json"
+
+      - name: Verify live SHA is an ancestor of origin/main
+        if: env.skip != 'true'
+        env:
+          CODE_SHA: ${{ steps.live.outputs.commit_sha }}
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "${CODE_SHA}" origin/main; then
+            echo "::error::Live commit ${CODE_SHA} is not an ancestor of origin/main. Run an approved Deploy production first."
+            exit 1
+          fi
+
+      - name: Checkout approved live code SHA
+        if: env.skip != 'true'
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          ref: ${{ steps.live.outputs.commit_sha }}
+
+      - name: Setup Node.js
+        if: env.skip != 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        if: env.skip != 'true'
+        run: npm ci
+
+      - name: Build GoDaddy static export (fresh Sanity content + approved code)
+        if: env.skip != 'true'
+        env:
+          CONTENT_SOURCE: ${{ vars.CONTENT_SOURCE }}
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+          CMS_INCLUDE_FUTURE: ${{ vars.CMS_INCLUDE_FUTURE }}
+          CMS_MIN_POSTS: ${{ vars.CMS_MIN_POSTS }}
+          REQUIRE_EXPLICIT_CONTENT_SOURCE: "1"
+        run: |
+          if [ -z "${SANITY_PROJECT_ID}" ] || [ -z "${SANITY_DATASET}" ]; then
+            echo "::error::Set SANITY_PROJECT_ID and SANITY_DATASET for CONTENT_SOURCE=sanity"
+            exit 1
+          fi
+          npm run build:godaddy
+
+      - name: Write deploy-info for this content publish
+        if: env.skip != 'true'
+        id: info
+        env:
+          GITHUB_SHA: ${{ steps.live.outputs.commit_sha }}
+          DEPLOY_INFO_OUT: ${{ runner.temp }}/deploy-info.json
+          LIVE_HASH: ${{ steps.live.outputs.content_hash }}
+        run: |
+          node "$RUNNER_TEMP/godaddy-tools/scripts/write-deploy-info.mjs"
+          NEW_HASH="$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.env.DEPLOY_INFO_OUT,'utf8')).contentHash)")"
+          NEW_POSTS="$(node -e "console.log(JSON.parse(require('fs').readFileSync(process.env.DEPLOY_INFO_OUT,'utf8')).postCount)")"
+          echo "content_hash=${NEW_HASH}" >> "$GITHUB_OUTPUT"
+          echo "post_count=${NEW_POSTS}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${NEW_HASH}" = "${LIVE_HASH}" ]; then
+            echo "Content hash unchanged — skipping upload"
+            echo "skip_upload=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Upload to GoDaddy
+        if: env.skip != 'true' && env.skip_upload != 'true'
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
+        run: |
+          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh" \
+            upload ./out "$RUNNER_TEMP/deploy-info.json"
+
+      - name: Summary
+        if: always()
+        env:
+          CODE_SHA: ${{ steps.live.outputs.commit_sha }}
+          POST_COUNT: ${{ steps.info.outputs.post_count }}
+          CONTENT_HASH: ${{ steps.info.outputs.content_hash }}
+        run: |
+          {
+            echo "## Publish content"
+            echo "- Event: ${{ github.event_name }}"
+            echo "- Code SHA (approved live): ${CODE_SHA:-n/a}"
+            echo "- Posts: ${POST_COUNT:-n/a}"
+            echo "- Content hash: ${CONTENT_HASH:-n/a}"
+            echo "- Skipped: ${{ env.skip == 'true' || env.skip_upload == 'true' }}"
+            echo "- URL: https://arcwellness.net"
+          } >> "$GITHUB_STEP_SUMMARY"
