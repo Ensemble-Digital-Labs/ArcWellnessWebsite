@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build --webpack",
+    "content:sync": "tsx scripts/content-sync.mts",
+    "build": "npm run content:sync && next build --webpack",
     "build:godaddy": "node scripts/build-godaddy-static.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test:cms": "tsx scripts/test-cms-rules.mts",
     "logo:transparent": "node scripts/make-logo-transparent.cjs",
     "favicons": "node scripts/generate-favicons.mjs",
     "assets:webp:convert": "node scripts/convert-assets-to-webp.mjs",

@@ -90,7 +90,19 @@ jobs:
         run: npm ci
 
       - name: Build GoDaddy static export
-        run: npm run build:godaddy
+        env:
+          CONTENT_SOURCE: ${{ vars.CONTENT_SOURCE }}
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+          CMS_INCLUDE_FUTURE: ${{ vars.CMS_INCLUDE_FUTURE }}
+          CMS_MIN_POSTS: ${{ vars.CMS_MIN_POSTS }}
+          REQUIRE_EXPLICIT_CONTENT_SOURCE: "1"
+        run: |
+          if [ "${CONTENT_SOURCE}" != "json" ] && [ "${CONTENT_SOURCE}" != "sanity" ]; then
+            echo "::error::Set production environment variable CONTENT_SOURCE to json or sanity"
+            exit 1
+          fi
+          npm run build:godaddy
 
       - name: Deploy to cPanel (production)
         env:

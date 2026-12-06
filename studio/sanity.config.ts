@@ -6,6 +6,7 @@ import {
   type DocumentActionsResolver,
 } from "sanity";
 import { structureTool } from "sanity/structure";
+import { createOpenPreviewAction } from "./actions/openPreview";
 import {
   warnOnDeleteAction,
   warnOnUnpublishAction,
@@ -14,21 +15,31 @@ import { schemaTypes } from "./schemas";
 
 const projectId = process.env.SANITY_STUDIO_PROJECT_ID || "yourProjectId";
 
-const postDocumentActions: DocumentActionsResolver = (prev, context) => {
-  if (context.schemaType !== "post") return prev;
-  const without = prev.filter((action: DocumentActionComponent) => {
-    const name = (action as DocumentActionComponent & { action?: string })
-      .action;
-    return name !== "unpublish" && name !== "delete";
-  });
-  return [...without, warnOnUnpublishAction, warnOnDeleteAction];
-};
+function postDocumentActions(
+  dataset: "staging" | "production",
+): DocumentActionsResolver {
+  const openPreview = createOpenPreviewAction(dataset);
+  return (prev, context) => {
+    if (context.schemaType !== "post") return prev;
+    const without = prev.filter((action: DocumentActionComponent) => {
+      const name = (action as DocumentActionComponent & { action?: string })
+        .action;
+      return name !== "unpublish" && name !== "delete";
+    });
+    return [
+      ...without,
+      openPreview,
+      warnOnUnpublishAction,
+      warnOnDeleteAction,
+    ];
+  };
+}
 
 function workspaceConfig(options: {
   name: string;
   title: string;
   subtitle: string;
-  dataset: string;
+  dataset: "staging" | "production";
   basePath: string;
   icon: typeof EarthGlobeIcon;
 }) {
@@ -45,7 +56,7 @@ function workspaceConfig(options: {
       types: schemaTypes,
     },
     document: {
-      actions: postDocumentActions,
+      actions: postDocumentActions(options.dataset),
     },
   };
 }

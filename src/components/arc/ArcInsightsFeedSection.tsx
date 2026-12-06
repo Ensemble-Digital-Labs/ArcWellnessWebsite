@@ -28,15 +28,13 @@ import { ARC_PINNED_CLEAR_BELOW_LOGO } from "@/lib/arc-layout";
 import { cn } from "@/lib/utils";
 import { ArcSectionSeamBlend } from "@/components/arc/ArcSectionSeamBlend";
 import { ArcWindowFrame } from "@/components/arc/ArcWindowFrame";
-import { PUBLISHED_BLOG_SLUGS } from "@/lib/publishedBlogSlugs";
+import { isPublishedBlog } from "@/lib/publishedBlogSlugs";
 
 
 const DEFAULT_EDUCATION_MASTHEAD: ArcLibraryMastheadCopy =
   libraryEducationPage.masthead;
 
 type InsightFilter = "all" | InsightKind;
-
-const INSIGHTS_READY_BLOG_SLUGS = PUBLISHED_BLOG_SLUGS;
 
 const INSIGHTS_PAGE_SIZE = 12;
 
@@ -102,9 +100,7 @@ function distributeToColumns(items: readonly InsightEntry[], columnCount: number
 }
 
 function isFeedVisibleEntry(entry: InsightEntry): boolean {
-  if (entry.kind !== "blog") return true;
-  if (INSIGHTS_READY_BLOG_SLUGS === null) return true;
-  return INSIGHTS_READY_BLOG_SLUGS.has(entry.slug);
+  return entry.kind !== "blog" || isPublishedBlog(entry.slug);
 }
 
 function getCounts(entries: readonly InsightEntry[]) {

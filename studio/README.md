@@ -5,7 +5,11 @@ Standalone Studio for the Arc Wellness blog. Two workspaces share one schema:
 1. **Production** — SEO team's live dataset (`production`)
 2. **Staging** — developer testing (`staging`)
 
-The website still reads `data/insights-entries.json` until PR 2 flips `CONTENT_SOURCE`.
+With `CONTENT_SOURCE=sanity`, builds sync published posts into `data/cms-snapshot/`.
+Local/PR CI default to `CONTENT_SOURCE=json` (committed JSON).
+
+Set `SANITY_STUDIO_PREVIEW_URL` to the Netlify staging origin (no trailing slash) so
+**Open preview** opens `/preview?id=…&dataset=…` (admin login required).
 
 ## Local use
 
