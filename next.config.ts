@@ -29,8 +29,6 @@ function getDevLanOrigins(): string[] {
 /** GoDaddy/cPanel shared hosting — static HTML export (no Node runtime). */
 const isGodaddyStatic = process.env.GODADDY_STATIC === "1";
 
-const sanityProjectId = process.env.SANITY_PROJECT_ID?.trim();
-
 const sharedImages = {
   localPatterns: [{ pathname: "/assets/**" }],
   remotePatterns: [
@@ -39,15 +37,12 @@ const sharedImages = {
       hostname: "images.unsplash.com",
       pathname: "/**",
     },
-    ...(sanityProjectId
-      ? [
-          {
-            protocol: "https" as const,
-            hostname: "cdn.sanity.io" as const,
-            pathname: `/images/${sanityProjectId}/**`,
-          },
-        ]
-      : []),
+    // Draft preview loads images from Sanity CDN (always allow; project id is in the path).
+    {
+      protocol: "https" as const,
+      hostname: "cdn.sanity.io" as const,
+      pathname: "/images/**",
+    },
   ],
 };
 
