@@ -35,6 +35,9 @@
 !/scripts/test-sanity-roundtrip.mts
 !/scripts/content-sync.mts
 !/scripts/test-cms-rules.mts
+!/scripts/godaddy-ftp.sh
+!/scripts/write-deploy-info.mjs
+!/scripts/read-deploy-info.mjs
 
 # Sanity CMS build snapshot + downloaded images
 /data/cms-snapshot/
