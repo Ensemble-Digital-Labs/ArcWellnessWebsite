@@ -31,6 +31,14 @@
 /scripts/*
 !/scripts/build-godaddy-static.mjs
 !/scripts/resolve-deploy-parent-issue.mjs
+!/scripts/import-insights-to-sanity.mts
+!/scripts/test-sanity-roundtrip.mts
+
+# Sanity Studio (standalone package)
+/studio/node_modules
+/studio/dist
+/studio/.sanity
+/studio/browser-dist
 /design/
 /documents/
 /.cursor/*
@@ -75,6 +83,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!/studio/.env.example
 
 # vercel
 .vercel
