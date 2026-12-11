@@ -35,7 +35,7 @@
 !/scripts/test-sanity-roundtrip.mts
 !/scripts/content-sync.mts
 !/scripts/test-cms-rules.mts
-!/scripts/godaddy-ftp.sh
+!/scripts/godaddy-ssh.sh
 !/scripts/write-deploy-info.mjs
 !/scripts/read-deploy-info.mjs
 
