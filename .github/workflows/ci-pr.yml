@@ -29,5 +29,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: CMS rule tests
+        run: npm run test:cms
+
+      - name: Sanity round-trip test
+        run: npm run test:sanity-roundtrip
+
       - name: Build
+        env:
+          CONTENT_SOURCE: json
         run: npm run build

@@ -1,8 +1,14 @@
+import { isSanityContentSource } from "@/lib/contentSource";
+
 /**
- * Blog slugs ready to show. Others stay off the feed, sitemap, and article route.
+ * Blog slugs ready to show in JSON mode. Others stay off the feed, sitemap, and article route.
  * `null` = show every blog.
+ * Sanity mode ignores this list — published + due (sync filter) is enough.
  */
 export const PUBLISHED_BLOG_SLUGS: ReadonlySet<string> | null = new Set([
+  "before-you-make-a-new-years-resolution",
+  "healthy-aging-beyond-looking-younger",
+  "winter-immune-system-what-actually-helps",
   "holiday-stress-is-still-stress",
   "muscle-is-more-than-strength",
   "gratitude-connection-and-longevity",
@@ -25,6 +31,7 @@ export const PUBLISHED_BLOG_SLUGS: ReadonlySet<string> | null = new Set([
 ]);
 
 export function isPublishedBlog(slug: string): boolean {
+  if (isSanityContentSource()) return true;
   if (PUBLISHED_BLOG_SLUGS === null) return true;
   return PUBLISHED_BLOG_SLUGS.has(slug);
 }

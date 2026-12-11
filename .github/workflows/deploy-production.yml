@@ -1,5 +1,6 @@
 # Merge to main → manual approval issue → GoDaddy static export + FTP deploy.
 # Set repo variable PRODUCTION_DEPLOY_APPROVERS (comma-separated GitHub usernames).
+# The deploy job shares concurrency group godaddy-production with Publish content.
 
 name: Deploy production
 
@@ -7,10 +8,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
-concurrency:
-  group: deploy-production-${{ github.sha }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -76,6 +73,9 @@ jobs:
     environment:
       name: production
       url: https://arcwellness.net
+    concurrency:
+      group: godaddy-production
+      cancel-in-progress: false
     steps:
       - name: Checkout
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -90,7 +90,37 @@ jobs:
         run: npm ci
 
       - name: Build GoDaddy static export
-        run: npm run build:godaddy
+        env:
+          CONTENT_SOURCE: ${{ vars.CONTENT_SOURCE }}
+          SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+          SANITY_DATASET: ${{ vars.SANITY_DATASET }}
+          CMS_INCLUDE_FUTURE: ${{ vars.CMS_INCLUDE_FUTURE }}
+          CMS_MIN_POSTS: ${{ vars.CMS_MIN_POSTS }}
+          REQUIRE_EXPLICIT_CONTENT_SOURCE: "1"
+        run: |
+          if [ "${CONTENT_SOURCE}" != "json" ] && [ "${CONTENT_SOURCE}" != "sanity" ]; then
+            echo "::error::Set production environment variable CONTENT_SOURCE to json or sanity"
+            exit 1
+          fi
+          if [ "${CONTENT_SOURCE}" = "sanity" ]; then
+            if [ -z "${SANITY_PROJECT_ID}" ] || [ -z "${SANITY_DATASET}" ]; then
+              echo "::error::Set SANITY_PROJECT_ID and SANITY_DATASET for CONTENT_SOURCE=sanity"
+              exit 1
+            fi
+          fi
+          npm run build:godaddy
+
+      - name: Write deploy-info.json
+        env:
+          GITHUB_SHA: ${{ github.sha }}
+          DEPLOY_INFO_OUT: ${{ runner.temp }}/deploy-info.json
+        run: node scripts/write-deploy-info.mjs
+
+      - name: Install lftp
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp
+          chmod +x scripts/godaddy-ftp.sh
 
       - name: Deploy to cPanel (production)
         env:
@@ -99,28 +129,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
           FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
         run: |
-          sudo apt-get update
-          sudo apt-get install -y lftp
-
-          if [ -z "${FTP_SERVER}" ] || [ -z "${FTP_USERNAME}" ] || [ -z "${FTP_PASSWORD}" ] || [ -z "${FTP_SERVER_DIR}" ]; then
-            echo "One or more required FTP secrets are empty"
-            exit 1
-          fi
-
-          if [ ! -d ./out ]; then
-            echo "Build output directory ./out is missing"
-            exit 1
-          fi
-
-          getent hosts "${FTP_SERVER}" > /dev/null || {
-            echo "FTP_SERVER does not resolve via DNS. Use cbsurgery.com (not ftp.cbsurgery.com)."
-            exit 1
-          }
-
-          lftp \
-            -u "${FTP_USERNAME},${FTP_PASSWORD}" \
-            -e "set ftp:ssl-allow no; set ftp:passive-mode true; mirror --reverse --delete --verbose --no-perms ./out/ ${FTP_SERVER_DIR}/; bye" \
-            "${FTP_SERVER}"
+          bash scripts/godaddy-ftp.sh upload ./out "$RUNNER_TEMP/deploy-info.json"
 
       - name: Deploy summary
         if: always()

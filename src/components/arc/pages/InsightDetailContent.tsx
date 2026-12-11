@@ -173,6 +173,7 @@ function SectionFigure({
   className?: string;
   sizes?: string;
 }) {
+  const remote = /^https?:\/\//i.test(image.src);
   return (
     <figure className={cn("overflow-hidden", className)}>
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-arc-charcoal/15 bg-[#ebe4d6] sm:rounded-3xl">
@@ -182,6 +183,8 @@ function SectionFigure({
           fill
           sizes={sizes}
           quality={88}
+          // Sanity CDN URLs in draft preview — skip optimizer host restrictions.
+          unoptimized={remote}
           className="object-cover"
         />
       </div>
@@ -551,8 +554,16 @@ function TypedEditorial({
 
           <Hairline className="mx-auto mt-8 mb-10 max-w-xs bg-arc-charcoal/25" />
 
-          {article.overviewImage ? (
-            <SectionFigure image={article.overviewImage} className="mb-8" />
+          {article.overviewImage || entry.imageSrc ? (
+            <SectionFigure
+              image={
+                article.overviewImage ?? {
+                  src: entry.imageSrc,
+                  alt: entry.imageAlt,
+                }
+              }
+              className="mb-8"
+            />
           ) : null}
 
           <ProseBlock paragraphs={article.overview} />

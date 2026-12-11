@@ -4,10 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
-    "build": "next build --webpack",
+    "content:sync": "tsx scripts/content-sync.mts",
+    "build": "npm run content:sync && next build --webpack",
     "build:godaddy": "node scripts/build-godaddy-static.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test:cms": "tsx scripts/test-cms-rules.mts",
     "logo:transparent": "node scripts/make-logo-transparent.cjs",
     "favicons": "node scripts/generate-favicons.mjs",
     "assets:webp:convert": "node scripts/convert-assets-to-webp.mjs",
@@ -22,10 +24,13 @@
     "review:fix-headers": "node scripts/review-fix-header-styles.mjs",
     "review:sync-client": "node scripts/review-sync-client-sheet.mjs",
     "review:sync-home": "node scripts/review-update-home-implementation.mjs",
-    "review:sync-about": "node scripts/review-update-about-implementation.mjs"
+    "review:sync-about": "node scripts/review-update-about-implementation.mjs",
+    "content:import": "tsx scripts/import-insights-to-sanity.mts",
+    "test:sanity-roundtrip": "tsx scripts/test-sanity-roundtrip.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
+    "@sanity/client": "^7.18.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
@@ -50,6 +55,7 @@
     "eslint-config-next": "16.2.4",
     "exceljs": "^4.4.0",
     "tailwindcss": "^4",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "xlsx": "^0.18.5"
   }

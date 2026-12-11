@@ -31,6 +31,23 @@
 /scripts/*
 !/scripts/build-godaddy-static.mjs
 !/scripts/resolve-deploy-parent-issue.mjs
+!/scripts/import-insights-to-sanity.mts
+!/scripts/test-sanity-roundtrip.mts
+!/scripts/content-sync.mts
+!/scripts/test-cms-rules.mts
+!/scripts/godaddy-ftp.sh
+!/scripts/write-deploy-info.mjs
+!/scripts/read-deploy-info.mjs
+
+# Sanity CMS build snapshot + downloaded images
+/data/cms-snapshot/
+/public/assets/insights/cms/
+
+# Sanity Studio (standalone package)
+/studio/node_modules
+/studio/dist
+/studio/.sanity
+/studio/browser-dist
 /design/
 /documents/
 /.cursor/*
@@ -41,6 +58,9 @@
 # Agent IDE hints (not part of the site build)
 AGENTS.md
 CLAUDE.md
+
+# Incoming blog drafts (source copy + photos before they are placed in the site)
+/massblogadding/
 
 # Client review & planning spreadsheets
 *.xlsx
@@ -72,6 +92,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!/studio/.env.example
 
 # vercel
 .vercel

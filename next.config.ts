@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
+import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { buildNextRedirects } from "./src/lib/sanity/redirects";
+import type { CmsRedirectRecord } from "./src/lib/sanity/snapshotPaths";
 
 /** Pin Turbopack to this app (not `C:\Users\...\package-lock.json` one level up). */
 const appRoot = path.resolve(__dirname);
@@ -34,8 +37,25 @@ const sharedImages = {
       hostname: "images.unsplash.com",
       pathname: "/**",
     },
+    // Draft preview loads images from Sanity CDN (always allow; project id is in the path).
+    {
+      protocol: "https" as const,
+      hostname: "cdn.sanity.io" as const,
+      pathname: "/images/**",
+    },
   ],
 };
+
+function loadCmsRedirects(): CmsRedirectRecord[] {
+  const file = path.join(appRoot, "data", "cms-snapshot", "redirects.json");
+  if (!existsSync(file)) return [];
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as CmsRedirectRecord[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: getDevLanOrigins(),
@@ -68,6 +88,9 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/admin/**": ["data/**"],
     "/admin/**": ["data/**"],
+    "/blogs/**": ["data/**", "data/cms-snapshot/**"],
+    "/library/**": ["data/**", "data/cms-snapshot/**"],
+    "/preview": ["data/cms-snapshot/**"],
   },
   /**
    * Static export for Apache/cPanel:
@@ -108,6 +131,7 @@ if (!isGodaddyStatic) {
     },
   ];
   nextConfig.redirects = async () => [
+    ...buildNextRedirects(loadCmsRedirects()),
     {
       source: "/book",
       destination: "https://booking.mangomint.com/892312",
