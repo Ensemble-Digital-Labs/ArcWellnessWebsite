@@ -78,11 +78,13 @@ GitHub → **Settings → Environments → production**
 - `SSH_HOST` — full cPanel SSH hostname (e.g. `p3plzcpnl….prod.phx3.secureserver.net`)
 - `SSH_USER` — cPanel username
 - `SSH_KEY` — private deploy key (no passphrase; public key in server `~/.ssh/authorized_keys`)
+- `SSH_KNOWN_HOSTS` — pinned host key line(s) from `ssh-keyscan -t ed25519,rsa $SSH_HOST` (Actions uses `StrictHostKeyChecking=yes`)
 - `REMOTE_DOCROOT` — absolute site path (e.g. `/home/USER/public_html/arcwellness.net`)
 
 Connectivity smoke:
 
 ```bash
+ssh-keyscan -t ed25519,rsa "$SSH_HOST"
 ssh -i ~/.ssh/arcwellness-deploy $SSH_USER@$SSH_HOST "ls $REMOTE_DOCROOT | head"
 ```
 

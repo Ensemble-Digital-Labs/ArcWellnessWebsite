@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared GoDaddy SSH helpers for production deploys (rsync/scp).
-# Requires: SSH_HOST SSH_USER SSH_KEY REMOTE_DOCROOT
+# Requires: SSH_HOST SSH_USER SSH_KEY SSH_KNOWN_HOSTS REMOTE_DOCROOT
 #
 # Usage:
 #   scripts/godaddy-ssh.sh download-deploy-info <local-path>
@@ -8,11 +8,17 @@
 set -euo pipefail
 
 SSH_IDENTITY="${RUNNER_TEMP:-/tmp}/godaddy-deploy-key"
-SSH_OPTS=(-i "${SSH_IDENTITY}" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new)
+SSH_KNOWN_HOSTS_FILE="${RUNNER_TEMP:-/tmp}/godaddy-known_hosts"
+SSH_OPTS=(
+  -i "${SSH_IDENTITY}"
+  -o IdentitiesOnly=yes
+  -o UserKnownHostsFile="${SSH_KNOWN_HOSTS_FILE}"
+  -o StrictHostKeyChecking=yes
+)
 
 require_ssh_env() {
-  if [ -z "${SSH_HOST:-}" ] || [ -z "${SSH_USER:-}" ] || [ -z "${SSH_KEY:-}" ] || [ -z "${REMOTE_DOCROOT:-}" ]; then
-    echo "One or more required SSH secrets are empty (SSH_HOST SSH_USER SSH_KEY REMOTE_DOCROOT)" >&2
+  if [ -z "${SSH_HOST:-}" ] || [ -z "${SSH_USER:-}" ] || [ -z "${SSH_KEY:-}" ] || [ -z "${SSH_KNOWN_HOSTS:-}" ] || [ -z "${REMOTE_DOCROOT:-}" ]; then
+    echo "One or more required SSH secrets are empty (SSH_HOST SSH_USER SSH_KEY SSH_KNOWN_HOSTS REMOTE_DOCROOT)" >&2
     exit 1
   fi
 
@@ -24,9 +30,11 @@ require_ssh_env() {
 
 install_ssh_key() {
   require_ssh_env
-  mkdir -p "$(dirname "${SSH_IDENTITY}")"
+  mkdir -p "$(dirname "${SSH_IDENTITY}")" "$(dirname "${SSH_KNOWN_HOSTS_FILE}")"
   printf '%s\n' "${SSH_KEY}" > "${SSH_IDENTITY}"
   chmod 600 "${SSH_IDENTITY}"
+  printf '%s\n' "${SSH_KNOWN_HOSTS}" > "${SSH_KNOWN_HOSTS_FILE}"
+  chmod 600 "${SSH_KNOWN_HOSTS_FILE}"
 }
 
 remote_target() {
@@ -36,6 +44,11 @@ remote_target() {
 docroot() {
   # Normalize trailing slash for rsync/scp paths.
   echo "${REMOTE_DOCROOT%/}"
+}
+
+ssh_rsh() {
+  # Shared transport string for rsync -e (same opts as SSH_OPTS).
+  echo "ssh -i ${SSH_IDENTITY} -o IdentitiesOnly=yes -o UserKnownHostsFile=${SSH_KNOWN_HOSTS_FILE} -o StrictHostKeyChecking=yes"
 }
 
 cmd="${1:-}"
@@ -69,9 +82,8 @@ case "${cmd}" in
     fi
     install_ssh_key
     # Mirror site first; keep remote deploy-info.json until the final scp.
-    rsync_rsh="ssh -i ${SSH_IDENTITY} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
     rsync -a --delete --verbose \
-      -e "${rsync_rsh}" \
+      -e "$(ssh_rsh)" \
       --exclude deploy-info.json \
       "${site_dir%/}/" \
       "$(remote_target):$(docroot)/"

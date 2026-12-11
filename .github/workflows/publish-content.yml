@@ -92,6 +92,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           REMOTE_DOCROOT: ${{ secrets.REMOTE_DOCROOT }}
         run: |
           bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ssh.sh" \
@@ -170,6 +171,7 @@ jobs:
           SSH_HOST: ${{ secrets.SSH_HOST }}
           SSH_USER: ${{ secrets.SSH_USER }}
           SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
           REMOTE_DOCROOT: ${{ secrets.REMOTE_DOCROOT }}
         run: |
           bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ssh.sh" \
