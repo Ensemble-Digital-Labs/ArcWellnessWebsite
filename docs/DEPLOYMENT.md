@@ -6,7 +6,7 @@
 |--------|------------|-----|
 | `development` / feature branches | Nowhere | Code only — **no** Netlify auto-deploy |
 | `staging` | Netlify (preview/staging site) | PR into `staging` → review approval → merge → **GitHub Actions** (`Deploy staging`) |
-| `main` | GoDaddy (`https://arcwellness.net`) | PR into `main` → review approval → merge → Actions issue approve/deny → FTP |
+| `main` | GoDaddy (`https://arcwellness.net`) | PR into `main` → review approval → merge → Actions issue approve/deny → SSH/rsync |
 
 Canonical staging branch name is lowercase **`staging`**.
 
@@ -44,7 +44,7 @@ Prefer CLI-only publishes so `Deploy staging` owns the site.
 |----------|---------|--------------|
 | `CI (PR)` | PR → `staging` or `main` | `npm ci` + `npm run build` (`CONTENT_SOURCE=json`) |
 | `Deploy staging` | Push to `staging`, or Sanity staging webhook (`workflow_dispatch`) | Netlify CLI `deploy --build --prod` |
-| `Deploy production` | Push to `main` | Issue approval → `build:godaddy` → FTP `out/` + `deploy-info.json` |
+| `Deploy production` | Push to `main` | Issue approval → `build:godaddy` → SSH/rsync `out/` + `deploy-info.json` |
 | `Publish content` | Sanity production webhook (`workflow_dispatch`) + daily Chicago schedule | Rebuild GoDaddy from **live approved code SHA** + fresh Sanity content (no new code approval) |
 | `Backup CMS content` | Weekly + manual | Artifact of published production posts/redirects/images (no drafts, no token) |
 
@@ -75,10 +75,16 @@ GitHub → **Settings → Environments → production**
 
 **Secrets**
 
-- `FTP_SERVER` — `cbsurgery.com` (not `ftp.cbsurgery.com`; that host has no DNS A record)
-- `FTP_USERNAME` — e.g. `githubactionsdeploy@arcwellness.net`
-- `FTP_PASSWORD` — FTP account password
-- `FTP_SERVER_DIR_PROD` — `/` if the FTP account Directory is the site docroot (`public_html/arcwellness.net`)
+- `SSH_HOST` — full cPanel SSH hostname (e.g. `p3plzcpnl….prod.phx3.secureserver.net`)
+- `SSH_USER` — cPanel username
+- `SSH_KEY` — private deploy key (no passphrase; public key in server `~/.ssh/authorized_keys`)
+- `REMOTE_DOCROOT` — absolute site path (e.g. `/home/USER/public_html/arcwellness.net`)
+
+Connectivity smoke:
+
+```bash
+ssh -i ~/.ssh/arcwellness-deploy $SSH_USER@$SSH_HOST "ls $REMOTE_DOCROOT | head"
+```
 
 **Variables**
 
@@ -141,7 +147,7 @@ Enable the **staging** webhook when you want Publish-on-staging to rebuild Netli
 
 ## `deploy-info.json` (live site)
 
-After each successful production FTP upload, the site root gets `deploy-info.json`:
+After each successful production SSH upload, the site root gets `deploy-info.json`:
 
 ```json
 {
@@ -152,7 +158,7 @@ After each successful production FTP upload, the site root gets `deploy-info.jso
 }
 ```
 
-`Publish content` reads this **over FTP** (not HTTPS), checks out that `commitSha`, syncs fresh Sanity content, and uploads. That way content publishes never ship unapproved code from newer `main` commits.
+`Publish content` reads this **over SSH** (not HTTPS), checks out that `commitSha`, syncs fresh Sanity content, and uploads. That way content publishes never ship unapproved code from newer `main` commits.
 
 ## Launch day (Sanity on production)
 
@@ -182,14 +188,14 @@ Posts that exist only in Sanity will disappear until you switch back to `sanity`
 ## If a content publish fails
 
 1. GitHub → Actions → **Publish content** → open the failed run.
-2. Common causes: missing `deploy-info.json` (no approved code deploy yet), `CONTENT_SOURCE` not `sanity`, FTP secrets, Sanity sync floor (`CMS_MIN_POSTS`), or a bad post/image.
+2. Common causes: missing `deploy-info.json` (no approved code deploy yet), `CONTENT_SOURCE` not `sanity`, SSH secrets, Sanity sync floor (`CMS_MIN_POSTS`), or a bad post/image.
 3. Fix the cause; re-Publish in Studio or re-run the workflow on `main`.
 4. Code deploys still need the usual approval issue.
 
 ## Token renewal
 
 - Renew the fine-grained GitHub webhook token before it expires; update both Sanity webhook Authorization headers.
-- Renew Netlify / FTP / Sanity Viewer tokens when rotated; update GitHub or Netlify env as appropriate.
+- Renew Netlify / SSH deploy key / Sanity Viewer tokens when rotated; update GitHub or Netlify env as appropriate.
 
 ## Scheduled workflows on public repos
 

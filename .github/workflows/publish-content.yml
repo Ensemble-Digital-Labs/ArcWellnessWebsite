@@ -78,29 +78,23 @@ jobs:
         if: env.skip != 'true'
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
-      - name: Preserve FTP helpers from this workflow commit
+      - name: Preserve SSH helpers from this workflow commit
         if: env.skip != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/godaddy-tools/scripts"
-          cp scripts/godaddy-ftp.sh scripts/read-deploy-info.mjs scripts/write-deploy-info.mjs \
+          cp scripts/godaddy-ssh.sh scripts/read-deploy-info.mjs scripts/write-deploy-info.mjs \
             "$RUNNER_TEMP/godaddy-tools/scripts/"
-          chmod +x "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh"
+          chmod +x "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ssh.sh"
 
-      - name: Install lftp
-        if: env.skip != 'true'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y lftp
-
-      - name: Download live deploy-info.json via FTP
+      - name: Download live deploy-info.json via SSH
         if: env.skip != 'true'
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_DOCROOT: ${{ secrets.REMOTE_DOCROOT }}
         run: |
-          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh" \
+          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ssh.sh" \
             download-deploy-info "$RUNNER_TEMP/live-deploy-info.json"
 
       - name: Read live deploy-info
@@ -173,12 +167,12 @@ jobs:
       - name: Upload to GoDaddy
         if: env.skip != 'true' && env.skip_upload != 'true'
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          REMOTE_DOCROOT: ${{ secrets.REMOTE_DOCROOT }}
         run: |
-          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ftp.sh" \
+          bash "$RUNNER_TEMP/godaddy-tools/scripts/godaddy-ssh.sh" \
             upload ./out "$RUNNER_TEMP/deploy-info.json"
 
       - name: Summary
