@@ -1,4 +1,4 @@
-# Merge to main → manual approval issue → GoDaddy static export + FTP deploy.
+# Merge to main → manual approval issue → GoDaddy static export + SSH/rsync deploy.
 # Set repo variable PRODUCTION_DEPLOY_APPROVERS (comma-separated GitHub usernames).
 # The deploy job shares concurrency group godaddy-production with Publish content.
 
@@ -116,20 +116,16 @@ jobs:
           DEPLOY_INFO_OUT: ${{ runner.temp }}/deploy-info.json
         run: node scripts/write-deploy-info.mjs
 
-      - name: Install lftp
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y lftp
-          chmod +x scripts/godaddy-ftp.sh
-
       - name: Deploy to cPanel (production)
         env:
-          FTP_SERVER: ${{ secrets.FTP_SERVER }}
-          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
-          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR_PROD }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          REMOTE_DOCROOT: ${{ secrets.REMOTE_DOCROOT }}
         run: |
-          bash scripts/godaddy-ftp.sh upload ./out "$RUNNER_TEMP/deploy-info.json"
+          chmod +x scripts/godaddy-ssh.sh
+          bash scripts/godaddy-ssh.sh upload ./out "$RUNNER_TEMP/deploy-info.json"
 
       - name: Deploy summary
         if: always()

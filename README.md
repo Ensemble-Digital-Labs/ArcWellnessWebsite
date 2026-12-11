@@ -36,7 +36,7 @@ npm start
 ## Deployment
 
 - Merge to **`staging`** → GitHub Actions deploys to **Netlify** (PR approval only; no Actions issue gate).
-- Merge to **`main`** → Actions issue approval → FTP to **GoDaddy** (`arcwellness.net`).
+- Merge to **`main`** → Actions issue approval → SSH/rsync to **GoDaddy** (`arcwellness.net`).
 - **`development`** does not deploy; disable Netlify Git continuous deployment so pushes there do nothing.
 
 Full details: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).

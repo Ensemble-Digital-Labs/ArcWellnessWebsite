@@ -136,7 +136,7 @@ You are adding Sanity as the blog CMS for this Next.js 16 site.
   `scripts/build-godaddy-static.mjs`, which calls `next build` **directly** and moves
   `src/app/admin` and `src/app/api` aside, because the static export has no server.
 - `deploy-production.yml` waits for approval, builds, then uploads `out/` with
-  `lftp mirror --reverse --delete`. **Missing content in a build is deleted from the live site.**
+  `rsync --delete` over SSH. **Missing content in a build is deleted from the live site.**
 - `.gitignore` ignores `/scripts/*` (with exceptions), all `.env*`, and only the root
   `/node_modules`. Add the exceptions and ignores that new files need.
 
@@ -299,14 +299,13 @@ Branch: `ci/sanity-publish`.
 - After a successful upload, `deploy-production.yml` writes `deploy-info.json` to the server
   with the commit SHA and a hash of the content snapshot (posts and redirects). Upload it **last**, and exclude it
   from the mirror so `--delete` does not remove it.
-- Make `lftp` stop and return a failure when any command fails. The current command may
-  report success after a failed transfer.
+- Fail the deploy when `rsync`/`scp` exit non-zero so a partial transfer never reports success.
 
 ### `publish-content.yml`
 - Triggers: `workflow_dispatch` (called by Sanity) and a daily `schedule` shortly after
   midnight in Chicago all year round, so future-dated posts appear on their day.
 - Run only from `main`, with the `production` environment and read-only permissions.
-- **Never publish unapproved code.** Read the live SHA from `deploy-info.json` over FTP, not
+- **Never publish unapproved code.** Read the live SHA from `deploy-info.json` over SSH, not
   HTTPS, which may be cached. Validate its format and confirm it is an ancestor of
   `origin/main`. Check out and build **that commit**, not the latest `main`. If the file is
   missing or invalid, fail and explain that a normal approved deploy must run first.
@@ -351,5 +350,5 @@ Branch: `ci/sanity-publish`.
 - Removing `/admin/insights`, its API routes, the JSON file and the slug list. Do this after
   about two weeks of stable use. Keep `/admin/review`, the login and the preview page, and
   change the login's default destination.
-- Uploading only changed files, and encrypted FTP (the current upload turns encryption off).
-  Both are worthwhile, but change them separately from the CMS launch.
+- Uploading only changed files (rsync already encrypts in transit via SSH). Worthwhile as a
+  follow-up, but change separately from the CMS launch.
