@@ -7,10 +7,11 @@ name: Publish content
 on:
   workflow_dispatch:
   schedule:
-    # Shortly after midnight America/Chicago year-round (CST=UTC-6, CDT=UTC-5).
-    # Job skips unless the Chicago hour is 00.
-    - cron: "20 5 * * *"
-    - cron: "20 6 * * *"
+    # After midnight America/Chicago year-round (07:30 UTC = 01:30 CST / 02:30 CDT).
+    # One cron only — GitHub schedules often run hours late; do not gate on hour==00
+    # (that skipped delayed runs and missed future-dated posts). Hash match still
+    # skips upload when nothing changed.
+    - cron: "30 7 * * *"
 
 permissions:
   contents: read
@@ -49,21 +50,12 @@ jobs:
             exit 1
           fi
 
-      - name: Chicago midnight gate (schedule only)
-        if: github.event_name == 'schedule'
-        run: |
-          hour="$(TZ=America/Chicago date +%H)"
-          echo "America/Chicago hour=${hour}"
-          if [ "${hour}" != "00" ]; then
-            echo "Skipping scheduled run — not the midnight hour in Chicago"
-            echo "skip=true" >> "$GITHUB_ENV"
-          fi
-
       - name: Require CONTENT_SOURCE=sanity
         if: env.skip != 'true'
         env:
           CONTENT_SOURCE: ${{ vars.CONTENT_SOURCE }}
         run: |
+          echo "America/Chicago now=$(TZ=America/Chicago date '+%Y-%m-%d %H:%M')"
           if [ "${CONTENT_SOURCE}" != "sanity" ]; then
             if [ "${{ github.event_name }}" = "schedule" ]; then
               echo "CONTENT_SOURCE=${CONTENT_SOURCE:-unset}; skipping scheduled publish until launch"
