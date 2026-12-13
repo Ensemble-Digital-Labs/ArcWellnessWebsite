@@ -203,6 +203,8 @@ Posts that exist only in Sanity will disappear until you switch back to `sanity`
 
 GitHub may disable scheduled workflows on public repositories after **60 days** without repository activity. If overnight future-dated posts stop appearing, check Actions for disabled schedules and re-enable **Publish content** / **Backup CMS content**.
 
+`Publish content` runs daily at **07:30 UTC** (about 1:30–2:30 AM Chicago). GitHub cron can be delayed by hours; the workflow no longer requires the Chicago clock hour to be `00`, so a late run still picks up newly due posts. Scheduled runs with an unchanged content hash skip the upload.
+
 ## Local builds
 
 ```bash
