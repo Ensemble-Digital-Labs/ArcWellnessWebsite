@@ -75,6 +75,9 @@ function stripExistingGtm(html) {
     );
 }
 
+/** Rendered by src/app/layout.tsx (CONSENT_DEFAULT_SCRIPT_ID in src/lib/consent.ts). */
+const CONSENT_DEFAULT_SCRIPT_RE = /<script id="arc-consent-default">[\s\S]*?<\/script>/;
+
 /**
  * Search Console GTM verification needs:
  * - head snippet as early as possible in <head>
@@ -88,7 +91,13 @@ function injectOfficialGtm(html, gtmId) {
     body: gtmBodyNoscriptSnippet(gtmId),
   };
 
-  const withHead = next.replace(/<head([^>]*)>/i, `<head$1>${head}`);
+  // Consent Mode default (src/lib/consent.ts) must run before GTM: put GTM right after it.
+  const consentDefault = CONSENT_DEFAULT_SCRIPT_RE.exec(next);
+  const withHead = consentDefault
+    ? next.slice(0, consentDefault.index + consentDefault[0].length) +
+      head +
+      next.slice(consentDefault.index + consentDefault[0].length)
+    : next.replace(/<head([^>]*)>/i, `<head$1>${head}`);
   if (withHead === next) {
     throw new Error("Could not find <head> to inject GTM");
   }
@@ -126,9 +135,15 @@ function injectGtmIntoOutDir(outDir, gtmId) {
   const home = path.join(outDir, "index.html");
   if (existsSync(home)) {
     const html = readFileSync(home, "utf8");
-    const okHead = /<head[^>]*><script>\(function\(w,d,s,l,i\)\{w\[l\]=w\[l\]\|\|\[\];w\[l\]\.push\(\{'gtm\.start'/.test(
-      html,
-    );
+    // GTM sits right after the Consent Mode default, inside <head>.
+    const headEnd = html.indexOf("</head>");
+    const consentAt = html.search(CONSENT_DEFAULT_SCRIPT_RE);
+    const okHead =
+      consentAt !== -1 &&
+      consentAt < headEnd &&
+      /<script id="arc-consent-default">[\s\S]*?<\/script><script>\(function\(w,d,s,l,i\)\{w\[l\]=w\[l\]\|\|\[\];w\[l\]\.push\(\{'gtm\.start'/.test(
+        html,
+      );
     const okBody =
       /<body[^>]*><noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-/.test(
         html,

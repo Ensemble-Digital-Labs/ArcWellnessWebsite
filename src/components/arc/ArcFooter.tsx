@@ -7,6 +7,7 @@ import { siteMeta } from "@/content/siteMeta";
 import { bookingLinkExternalProps } from "@/lib/arcBookingLink";
 import { FOOTER_AMBIENT_BG } from "@/content/backgroundDecoration";
 import { ARC_SECTION_SEAM_TOP } from "@/lib/arc-layout";
+import { openCookieSettings } from "@/lib/consent";
 import { cn } from "@/lib/utils";
 import { IconFacebook, IconInstagram } from "@/components/arc/SocialIcons";
 
@@ -291,6 +292,12 @@ export function ArcFooter() {
                 <Link href="#" className={legalLinkClass}>
                   Accessibility
                 </Link>
+                <span className="mx-1.5 text-arc-charcoal/28" aria-hidden>
+                  |
+                </span>
+                <button type="button" className={cn(legalLinkClass, "cursor-pointer border-0 bg-transparent p-0")} onClick={openCookieSettings}>
+                  Cookie settings
+                </button>
                 <span className="mx-1.5 text-arc-charcoal/28" aria-hidden>
                   |
                 </span>

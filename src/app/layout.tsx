@@ -4,7 +4,9 @@ import {
   GoogleTagManagerHead,
   GoogleTagManagerNoscript,
 } from "@/components/analytics/GoogleTagManager";
+import { ArcCookieConsent } from "@/components/arc/ArcCookieConsent";
 import { ArcRouteTransition } from "@/components/arc/ArcRouteTransition";
+import { CONSENT_DEFAULT_SCRIPT, CONSENT_DEFAULT_SCRIPT_ID } from "@/lib/consent";
 import "./globals.css";
 
 /**
@@ -86,6 +88,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Consent Mode default: must run before GTM (the GoDaddy build puts GTM right after it). */}
+        <script id={CONSENT_DEFAULT_SCRIPT_ID} dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULT_SCRIPT }} />
         <GoogleTagManagerHead />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
@@ -96,6 +100,8 @@ export default function RootLayout({
       >
         <GoogleTagManagerNoscript />
         <script dangerouslySetInnerHTML={{ __html: ARC_INTRO_PREPAINT_SCRIPT }} />
+        {/* First in the tab order, so keyboard visitors meet the choice before the page. */}
+        <ArcCookieConsent />
         <ArcRouteTransition>{children}</ArcRouteTransition>
       </body>
     </html>
