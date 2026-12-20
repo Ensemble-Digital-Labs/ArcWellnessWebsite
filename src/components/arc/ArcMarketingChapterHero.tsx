@@ -31,6 +31,7 @@ export function ArcMarketingChapterHero({
       motion="enter-once"
       headline={headline}
       headlineEmphasis={headlineEmphasis}
+      headlineAs="h1"
       body=""
       introMode="visible-on-load"
       copyColumnAmbients={ABOUT_HERO_COPY_AMBIENT_IMAGES}

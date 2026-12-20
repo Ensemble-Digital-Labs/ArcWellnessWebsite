@@ -88,6 +88,8 @@ type ScrollChapterIntroSectionProps = {
   headlineEmphasisTone?: "teal";
   /** Render the whole headline (both halves) in the italic emphasis face, one uniform size + color. */
   headlineAsEmphasis?: boolean;
+  /** Heading level for `headline`. Use `h1` when this section is the page's hero. */
+  headlineAs?: "h1" | "h2";
   /** Soft cream feather at section bottom (About page seams). */
   bottomSeam?: boolean;
   /**
@@ -135,11 +137,13 @@ export function ScrollChapterIntroSection({
   copyTone,
   headlineEmphasisTone,
   headlineAsEmphasis = false,
+  headlineAs = "h2",
   bottomSeam = false,
   bottomCrestMask = false,
   heroAlign = "left",
   priorityBackground = false,
 }: ScrollChapterIntroSectionProps) {
+  const HeadlineTag = headlineAs;
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -507,7 +511,7 @@ export function ScrollChapterIntroSection({
                 trigger={visibleOnLoad ? "mount" : "inView"}
                 when
               >
-                <h2
+                <HeadlineTag
                   className={cn(
                     "font-serif font-semibold tracking-tight",
                     ambientFullBleed && headlineEmphasis
@@ -582,10 +586,10 @@ export function ScrollChapterIntroSection({
                       ) : null}
                     </>
                   )}
-                </h2>
+                </HeadlineTag>
               </ArcTextReveal>
             ) : (
-            <h2
+            <HeadlineTag
               className={cn(
                 "font-serif font-semibold tracking-tight will-change-[transform,opacity]",
                 ambientFullBleed && headlineEmphasis
@@ -666,7 +670,7 @@ export function ScrollChapterIntroSection({
                   ) : null}
                 </>
               )}
-            </h2>
+            </HeadlineTag>
             )
           ) : null}
 

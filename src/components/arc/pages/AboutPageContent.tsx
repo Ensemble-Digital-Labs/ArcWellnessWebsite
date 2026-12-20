@@ -24,6 +24,7 @@ export function AboutPageContent() {
         headline={hero.headline}
         headlineEmphasis={hero.headlineEmphasis}
         headlineAsEmphasis
+        headlineAs="h1"
         body=""
         introMode="visible-on-load"
         copyColumnAmbients={[images.aboutHeroMedia]}

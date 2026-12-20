@@ -411,7 +411,9 @@ export function ArcDesktopNav() {
             !navVisible && "pointer-events-none [&_*]:pointer-events-none",
             reducedMotion && "motion-reduce:transition-none",
           )}
-          aria-hidden={!navVisible}
+          // Stays in the accessibility tree while faded: keyboard focus brings it back into view
+          // (it used to be aria-hidden with its links still focusable, so Tab landed on invisible links).
+          onFocusCapture={() => setRevealed(true)}
           onMouseLeave={closeMenu}
         >
           <nav aria-label="Primary">

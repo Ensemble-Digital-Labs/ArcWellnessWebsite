@@ -172,6 +172,82 @@ export function destroyArcLocomotiveInstanceOnly() {
   }
 }
 
+/**
+ * Keyboard scrolling for the Lenis `#main` box.
+ * `#main` is `overflow: hidden`, so the browser's own Space / Page Down / arrow / Home / End
+ * scrolling does nothing there and keyboard users could only move down the page by tabbing
+ * (WCAG 2.1.1). Same step sizes as Chrome's native scrolling.
+ */
+const ARC_KEY_SCROLL_SKIP =
+  "input, textarea, select, [contenteditable]:not([contenteditable='false']), " +
+  "[role='slider'], [role='listbox'], [role='menu'], [role='tablist'], [role='radiogroup'], " +
+  "[role='spinbutton'], [role='combobox'], [data-arc-h-scroll], dialog, [aria-modal='true']";
+const ARC_KEY_SPACE_SKIP =
+  "a, button, summary, label, [role='button'], [role='link'], [tabindex]:not([tabindex='-1'])";
+let arcKeyScrollBound = false;
+
+function onArcScrollKey(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (isArcModalScrollLockActive()) return;
+  const lenis = getLenisFromScroll(activeLocomotiveInstance) as
+    | (ReturnType<typeof getLenisFromScroll> & {
+        isStopped?: boolean;
+        limit?: number;
+        targetScroll?: number;
+        rootElement?: HTMLElement;
+      })
+    | undefined;
+  if (!lenis || lenis.isStopped || typeof lenis.scrollTo !== "function") return;
+
+  const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest(ARC_KEY_SCROLL_SKIP)) return;
+  // Space on a link or button belongs to that control.
+  if (event.key === " " && target?.closest(ARC_KEY_SPACE_SKIP)) return;
+
+  const scrollEl = document.getElementById("main");
+  if (!scrollEl) return;
+  const page = scrollEl.clientHeight * 0.875;
+  const current =
+    typeof lenis.targetScroll === "number" ? lenis.targetScroll : scrollEl.scrollTop;
+  const limit = typeof lenis.limit === "number" ? lenis.limit : scrollEl.scrollHeight;
+
+  let next: number;
+  switch (event.key) {
+    case "ArrowDown":
+      next = current + 40;
+      break;
+    case "ArrowUp":
+      next = current - 40;
+      break;
+    case "PageDown":
+      next = current + page;
+      break;
+    case "PageUp":
+      next = current - page;
+      break;
+    case " ":
+      next = current + (event.shiftKey ? -page : page);
+      break;
+    case "Home":
+      next = 0;
+      break;
+    case "End":
+      next = limit;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  lenis.scrollTo(Math.max(0, Math.min(limit, next)));
+}
+
+function bindArcKeyboardScroll() {
+  if (arcKeyScrollBound || typeof window === "undefined") return;
+  arcKeyScrollBound = true;
+  // One listener for the page's lifetime; it does nothing while no Lenis instance is mounted.
+  window.addEventListener("keydown", onArcScrollKey);
+}
+
 function arcLenisPreventNode(node: HTMLElement): boolean {
   if (node.id === "main" || node.hasAttribute("data-scroll-content")) return false;
 
@@ -251,6 +327,7 @@ function mountArcLocomotiveScroll(
     }
 
     bindLenisScrollListener(activeLocomotiveInstance);
+    bindArcKeyboardScroll();
     ensureScrollerProxy(scrollEl);
 
     const restoreY = options?.restoreScrollY;

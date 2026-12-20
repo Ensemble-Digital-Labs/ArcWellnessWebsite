@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArcFooter } from "@/components/arc/ArcFooter";
 import { ArcScrollShell } from "@/components/arc/ArcScrollShell";
+import { ARC_MAIN_CONTENT_ID, ArcSkipLink } from "@/components/arc/ArcSkipLink";
 import { ArcFounderIntroSection } from "@/components/arc/ArcFounderIntroSection";
 import { ArcConcernsPinnedSection } from "@/components/arc/ArcConcernsPinnedSection";
 import { ArcHomeDeferredSections } from "@/components/arc/ArcHomeDeferredSections";
@@ -29,50 +30,53 @@ export function ArcMarketingHome({ header, sectionBasePath }: ArcMarketingHomePr
 
   return (
     <>
+      <ArcSkipLink />
       {header}
       <ArcScrollShell>
-        <ScrollExpandHero
-          bgImageSrc={images.heroMedia}
-          bgImageSrcMobile={images.heroMediaMobile}
-          copyReveal
-          title="Where Wellness, Longevity & Aesthetics Converge."
-          referenceLayout
-          intro={
-            <>
-              Redefining how you look, feel, and function through every decade with intentional,
-              science-backed care designed for the life you are building.
-            </>
-          }
-        />
+        <main id={ARC_MAIN_CONTENT_ID} tabIndex={-1} className="outline-none">
+          <ScrollExpandHero
+            bgImageSrc={images.heroMedia}
+            bgImageSrcMobile={images.heroMediaMobile}
+            copyReveal
+            title="Where Wellness, Longevity & Aesthetics Converge."
+            referenceLayout
+            intro={
+              <>
+                Redefining how you look, feel, and function through every decade with intentional,
+                science-backed care designed for the life you are building.
+              </>
+            }
+          />
 
-        <ArcConcernsPinnedSection bottomSeam />
+          <ArcConcernsPinnedSection bottomSeam />
 
-        <ArcWelcomeSplitSection
-          id="about"
-          topSeam
-          backdropSrc={CLINIC_INTERIOR_IMAGES.consultationLounge}
-          headline={welcome.headline}
-          headlineEmphasisWord={welcome.headlineEmphasisWord}
-          paragraphs={welcome.paragraphs}
-        />
+          <ArcWelcomeSplitSection
+            id="about"
+            topSeam
+            backdropSrc={CLINIC_INTERIOR_IMAGES.consultationLounge}
+            headline={welcome.headline}
+            headlineEmphasisWord={welcome.headlineEmphasisWord}
+            paragraphs={welcome.paragraphs}
+          />
 
-        <ArcUspStatBar />
+          <ArcUspStatBar />
 
-        <ArcFounderIntroSection
-          id="founder"
-          topSeam
-          bottomSeam
-          imageSrc={images.founderPortrait}
-          imageAlt="Dr. Danish Jabbar, founder and physician at ARC Wellness"
-          headline={homeFounder.headline}
-          headlineEmphasisWord={homeFounder.headlineEmphasisWord}
-          headlineEmphasisWord2={homeFounder.headlineEmphasisWord2}
-          roleTitle={homeFounder.roleTitle}
-          letterParagraphs={homeFounder.letterParagraphs}
-          closingLine={homeFounder.closingLine}
-        />
+          <ArcFounderIntroSection
+            id="founder"
+            topSeam
+            bottomSeam
+            imageSrc={images.founderPortrait}
+            imageAlt="Dr. Danish Jabbar, founder and physician at ARC Wellness"
+            headline={homeFounder.headline}
+            headlineEmphasisWord={homeFounder.headlineEmphasisWord}
+            headlineEmphasisWord2={homeFounder.headlineEmphasisWord2}
+            roleTitle={homeFounder.roleTitle}
+            letterParagraphs={homeFounder.letterParagraphs}
+            closingLine={homeFounder.closingLine}
+          />
 
-        <ArcHomeDeferredSections />
+          <ArcHomeDeferredSections />
+        </main>
         <ArcFooter />
       </ArcScrollShell>
     </>

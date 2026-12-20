@@ -148,7 +148,8 @@ export function ArcFooter() {
       <div className="border-b border-arc-charcoal/10 bg-[#e4d5c8]/90 py-2.5 overflow-hidden">
         <div className="animate-arc-marquee gap-10 whitespace-nowrap font-sans text-[10px] font-semibold uppercase tracking-[0.35em] text-arc-charcoal/50">
           {[0, 1].map((dup) => (
-            <span key={dup} className="inline-flex gap-10 pr-10">
+            // The second copy only makes the loop seamless; screen readers hear it once.
+            <span key={dup} className="inline-flex gap-10 pr-10" aria-hidden={dup === 1 || undefined}>
               {marqueeItems.map((t) => (
                 <span key={`${dup}-${t}`}>
                   {t} <span className="text-arc-teal">✦</span>
@@ -186,7 +187,7 @@ export function ArcFooter() {
                     "inline-block transition-colors duration-200 hover:text-arc-teal-ink",
                     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arc-teal/55 focus-visible:ring-offset-2 focus-visible:ring-offset-arc-cream/80",
                   )}
-                  aria-label={`Open ${FOOTER_ADDRESS.line1}, ${FOOTER_ADDRESS.line2} in Google Maps`}
+                  aria-label={`${FOOTER_ADDRESS.line1}, ${FOOTER_ADDRESS.line2} (opens Google Maps in a new tab)`}
                 >
                   <span className="block">{FOOTER_ADDRESS.line1}</span>
                   <span className="block">{FOOTER_ADDRESS.line2}</span>
