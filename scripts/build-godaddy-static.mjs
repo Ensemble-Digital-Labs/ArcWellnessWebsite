@@ -36,21 +36,23 @@ const moved = [];
 
 const GTM_ID = (process.env.NEXT_PUBLIC_GTM_ID || "GTM-P5JNDDHR").trim();
 
+/*
+ * The snippets carry no HTML comments and no whitespace around them. React
+ * hydrates <head> and <body> directly: an extra element is skipped, but the
+ * comment and newline text nodes around Google's copy-paste snippet made every
+ * exported page fail hydration (React error #418) and re-render on the client.
+ * The React layout renders no GTM in this build (NEXT_PUBLIC_STATIC_EXPORT=1).
+ */
 function gtmHeadSnippet(gtmId) {
-  return `<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  return `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','${gtmId}');</script>
-<!-- End Google Tag Manager -->`;
+})(window,document,'script','dataLayer','${gtmId}');</script>`;
 }
 
 function gtmBodyNoscriptSnippet(gtmId) {
-  return `<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->`;
+  return `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>`;
 }
 
 /** Strip any prior GTM so we can place a single official copy in the right spots. */
@@ -76,7 +78,7 @@ function stripExistingGtm(html) {
 /**
  * Search Console GTM verification needs:
  * - head snippet as early as possible in <head>
- * - noscript immediately after <body> (nothing but HTML comments between)
+ * - noscript immediately after <body>
  */
 function injectOfficialGtm(html, gtmId) {
   if (!gtmId) return html;
@@ -86,13 +88,11 @@ function injectOfficialGtm(html, gtmId) {
     body: gtmBodyNoscriptSnippet(gtmId),
   };
 
-  if (!next.includes("<!-- Google Tag Manager -->")) {
-    const withHead = next.replace(/<head([^>]*)>/i, `<head$1>${head}`);
-    if (withHead === next) {
-      throw new Error("Could not find <head> to inject GTM");
-    }
-    next = withHead;
+  const withHead = next.replace(/<head([^>]*)>/i, `<head$1>${head}`);
+  if (withHead === next) {
+    throw new Error("Could not find <head> to inject GTM");
   }
+  next = withHead;
 
   const withBody = next.replace(/<body([^>]*)>/i, `<body$1>${body}`);
   if (withBody === next) {
@@ -126,11 +126,17 @@ function injectGtmIntoOutDir(outDir, gtmId) {
   const home = path.join(outDir, "index.html");
   if (existsSync(home)) {
     const html = readFileSync(home, "utf8");
-    const okHead = /<head[^>]*>\s*<!-- Google Tag Manager -->/.test(html);
+    const okHead = /<head[^>]*><script>\(function\(w,d,s,l,i\)\{w\[l\]=w\[l\]\|\|\[\];w\[l\]\.push\(\{'gtm\.start'/.test(
+      html,
+    );
     const okBody =
-      /<body[^>]*>\s*<!-- Google Tag Manager \(noscript\) -->[\s\S]{0,80}?googletagmanager\.com\/ns\.html\?id=GTM-/.test(
+      /<body[^>]*><noscript><iframe src="https:\/\/www\.googletagmanager\.com\/ns\.html\?id=GTM-/.test(
         html,
       );
+    const gtmCount = (html.match(/googletagmanager\.com\/gtm\.js/g) || []).length;
+    if (gtmCount !== 1) {
+      throw new Error(`Expected exactly one GTM bootstrap on the homepage, found ${gtmCount}`);
+    }
     if (!okHead || !okBody) {
       throw new Error(
         `GTM Search Console placement check failed (head=${okHead}, body=${okBody})`,

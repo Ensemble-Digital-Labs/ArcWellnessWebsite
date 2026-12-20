@@ -3,6 +3,15 @@ export const GTM_ID =
   process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-P5JNDDHR";
 
 /**
+ * GoDaddy static export (`npm run build:godaddy`) installs GTM by post-processing
+ * the exported HTML instead. If React also rendered these tags, the script would
+ * strip and move them, the HTML would no longer match what React expects, and
+ * every page would fail hydration (React error #418) and re-render on the client.
+ */
+const GTM_INSTALLED_BY_STATIC_EXPORT =
+  process.env.NEXT_PUBLIC_STATIC_EXPORT === "1";
+
+/**
  * Google’s official GTM install, as React:
  * 1) bootstrap script in `<head>`
  * 2) noscript iframe immediately after `<body>`
@@ -13,10 +22,10 @@ export const GTM_ID =
  * On Netlify this is the runtime install. On GoDaddy static export, Next still
  * inserts a hidden streaming div before the noscript (Search Console fails).
  * `npm run build:godaddy` post-processes HTML to place official snippets
- * first-in-head and immediately after `<body>`.
+ * first-in-head and immediately after `<body>`, so these render nothing there.
  */
 export function GoogleTagManagerHead() {
-  if (!GTM_ID) return null;
+  if (!GTM_ID || GTM_INSTALLED_BY_STATIC_EXPORT) return null;
 
   return (
     <script
@@ -32,7 +41,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 }
 
 export function GoogleTagManagerNoscript() {
-  if (!GTM_ID) return null;
+  if (!GTM_ID || GTM_INSTALLED_BY_STATIC_EXPORT) return null;
 
   return (
     <noscript>
