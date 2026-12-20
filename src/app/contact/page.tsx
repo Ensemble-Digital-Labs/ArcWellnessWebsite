@@ -6,6 +6,7 @@ import { contactPage } from "@/content/pages/contact";
 export const metadata: Metadata = {
   title: contactPage.seo.title,
   description: contactPage.seo.description,
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

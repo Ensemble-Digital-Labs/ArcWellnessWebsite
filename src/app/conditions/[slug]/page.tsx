@@ -22,6 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: condition.seo.title,
     description: condition.seo.description,
+    alternates: { canonical: `/conditions/${slug}` },
   };
 }
 

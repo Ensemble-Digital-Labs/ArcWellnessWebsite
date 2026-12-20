@@ -52,7 +52,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: pageUrl("/financing"), changeFrequency: "monthly", priority: 0.7 },
     { url: pageUrl("/contact"), changeFrequency: "monthly", priority: 0.8 },
     { url: pageUrl("/blogs"), changeFrequency: "weekly", priority: 0.7 },
-    { url: pageUrl("/library"), changeFrequency: "monthly", priority: 0.7 },
     { url: pageUrl("/library/desk"), changeFrequency: "monthly", priority: 0.75 },
     { url: pageUrl("/library/education"), changeFrequency: "weekly", priority: 0.7 },
     { url: pageUrl("/library/table"), changeFrequency: "monthly", priority: 0.75 },

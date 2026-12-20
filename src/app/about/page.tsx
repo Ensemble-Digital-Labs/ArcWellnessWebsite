@@ -6,6 +6,7 @@ import { aboutPage } from "@/content/pages/about";
 export const metadata: Metadata = {
   title: aboutPage.seo.title,
   description: aboutPage.seo.description,
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {

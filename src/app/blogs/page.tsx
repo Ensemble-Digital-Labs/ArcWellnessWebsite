@@ -11,6 +11,7 @@ import { getInsightEntries } from "@/lib/insightsStore";
 export const metadata: Metadata = {
   title: insightsPage.seo.title,
   description: insightsPage.seo.description,
+  alternates: { canonical: "/blogs" },
 };
 
 /** Education hub — redirects to `/library/education`; kept for legacy imports. */

@@ -6,6 +6,7 @@ import { programsPage } from "@/content/pages/programs";
 export const metadata: Metadata = {
   title: programsPage.seo.title,
   description: programsPage.seo.description,
+  alternates: { canonical: "/programs" },
 };
 
 export default function ProgramsPage() {

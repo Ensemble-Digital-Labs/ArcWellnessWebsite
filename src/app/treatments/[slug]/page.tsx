@@ -97,8 +97,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const matchedMeta = TREATMENT_META_BY_SLUG[slug];
+  const canonical = { alternates: { canonical: `/treatments/${slug}` } };
   if (matchedMeta) {
-    return matchedMeta;
+    return { ...matchedMeta, ...canonical };
   }
 
   const treatment = getTreatmentBySlug(slug);
@@ -106,6 +107,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${treatment.title} | Arc Wellness`,
     description: treatment.intro,
+    ...canonical,
   };
 }
 

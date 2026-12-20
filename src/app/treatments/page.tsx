@@ -6,6 +6,7 @@ import { arc360Content } from "@/content/pages/arc-360";
 export const metadata: Metadata = {
   title: arc360Content.seo.title,
   description: arc360Content.seo.description,
+  alternates: { canonical: "/treatments" },
 };
 
 export default function TreatmentsPage() {

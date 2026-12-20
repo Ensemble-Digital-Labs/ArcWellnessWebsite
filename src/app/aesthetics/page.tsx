@@ -6,6 +6,7 @@ import { aestheticsPage } from "@/content/pages/aesthetics";
 export const metadata: Metadata = {
   title: aestheticsPage.seo.title,
   description: aestheticsPage.seo.description,
+  alternates: { canonical: "/aesthetics" },
 };
 
 export default function AestheticsPage() {
