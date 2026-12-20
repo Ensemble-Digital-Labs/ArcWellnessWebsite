@@ -10,6 +10,12 @@ import {
   resolveCmsRedirects,
 } from "../src/lib/sanity/redirects";
 import type { InsightEntry } from "../src/content/pages/insights";
+import {
+  buildLegacyHtaccessBlock,
+  buildLegacyNextRedirects,
+  orderLegacyRedirects,
+  readLegacyRedirects,
+} from "../src/lib/legacyRedirects";
 
 function testChicagoDateAroundMidnight() {
   // 2026-03-15 05:30 UTC = still 2026-03-14 evening in Chicago (CDT UTC-5)
@@ -81,6 +87,40 @@ function testRedirects() {
   console.log("ok redirects");
 }
 
+function testLegacyRedirects() {
+  // The real list must load (bad entries, duplicates and chains throw).
+  const real = readLegacyRedirects(process.cwd());
+  assert.ok(real.length > 0);
+  const firstPattern = real.findIndex((r) => r.from.endsWith("/:slug"));
+  assert.ok(
+    real.slice(firstPattern).every((r) => r.from.endsWith("/:slug")),
+    "exact paths come before patterns",
+  );
+
+  const sample = [
+    { from: "/case-studies/:slug", to: "/blogs/:slug" },
+    { from: "/case-studies/old", to: "/blogs/new" },
+    { from: "/home", to: "/" },
+    { from: "/book", to: "https://booking.example.com/123" },
+  ];
+  const block = buildLegacyHtaccessBlock(sample);
+  const rules = block.split("\n").filter((line) => line.includes("RewriteRule"));
+  assert.deepEqual(rules, [
+    "  RewriteRule ^case-studies/old/?$ /blogs/new/ [L,R=301]",
+    "  RewriteRule ^home/?$ / [L,R=301]",
+    "  RewriteRule ^book/?$ https://booking.example.com/123 [L,R=301]",
+    // [^/]+ so /case-studies/x/ does not become /blogs/x//
+    "  RewriteRule ^case-studies/([^/]+)/?$ /blogs/$1/ [L,R=301]",
+  ]);
+  assert.equal(buildLegacyNextRedirects(sample)[3].source, "/case-studies/:slug");
+
+  assert.throws(() => orderLegacyRedirects([{ from: "/a", to: "https://evil.example" }]));
+  assert.throws(() => orderLegacyRedirects([{ from: "/a", to: "/b" }, { from: "/a", to: "/c" }]));
+  assert.throws(() => orderLegacyRedirects([{ from: "/a", to: "/b" }, { from: "/b", to: "/c" }]));
+  assert.throws(() => orderLegacyRedirects([{ from: "/a/:slug", to: "/b" }]));
+  console.log("ok legacy redirects");
+}
+
 function testBrokenLinks() {
   const entries = [
     {
@@ -138,6 +178,7 @@ function testMinPostsFailureMessage() {
 
 testChicagoDateAroundMidnight();
 testRedirects();
+testLegacyRedirects();
 testBrokenLinks();
 testMinPostsFailureMessage();
 console.log("\nAll CMS rule tests passed");

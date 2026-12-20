@@ -265,6 +265,7 @@ try {
     throw new Error("Missing deploy/godaddy/.htaccess");
   }
   copyFileSync(htaccessSrc, htaccessDest);
+  run("npx", ["tsx", "scripts/inject-legacy-redirects.mts", htaccessDest]);
   injectCmsRedirectsIntoHtaccess(htaccessDest);
 
   writeFileSync(

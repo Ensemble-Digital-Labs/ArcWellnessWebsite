@@ -38,6 +38,7 @@
 !/scripts/godaddy-ssh.sh
 !/scripts/write-deploy-info.mjs
 !/scripts/read-deploy-info.mjs
+!/scripts/inject-legacy-redirects.mts
 
 # Sanity CMS build snapshot + downloaded images
 /data/cms-snapshot/

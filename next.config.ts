@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 import { existsSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import {
+  buildLegacyNextRedirects,
+  readLegacyRedirects,
+} from "./src/lib/legacyRedirects";
 import { buildNextRedirects } from "./src/lib/sanity/redirects";
 import type { CmsRedirectRecord } from "./src/lib/sanity/snapshotPaths";
 
@@ -96,7 +100,7 @@ const nextConfig: NextConfig = {
    * Static export for Apache/cPanel:
    * - `trailingSlash` so /about/ maps to about/index.html (GoDaddy-friendly)
    * - `images.unoptimized` — no `/_next/image` optimizer on shared hosting
-   * - redirects live in deploy/godaddy/.htaccess (unsupported with `output: "export"`)
+   * - redirects are written into the exported .htaccess (unsupported with `output: "export"`)
    */
   ...(isGodaddyStatic
     ? {
@@ -132,131 +136,8 @@ if (!isGodaddyStatic) {
   ];
   nextConfig.redirects = async () => [
     ...buildNextRedirects(loadCmsRedirects()),
-    {
-      source: "/book",
-      destination: "https://booking.mangomint.com/892312",
-      permanent: true,
-    },
-    {
-      source: "/treatments/nutrient-therapy",
-      destination: "/treatments/infusion-therapy",
-      permanent: true,
-    },
-    {
-      source: "/treatments/daxxify",
-      destination: "/treatments/neuromodulators",
-      permanent: true,
-    },
-    {
-      source: "/treatments/rha",
-      destination: "/treatments/dermal-fillers",
-      permanent: true,
-    },
-    {
-      source: "/case-studies",
-      destination: "/library/education",
-      permanent: true,
-    },
-    {
-      source: "/case-studies/:slug",
-      destination: "/blogs/:slug",
-      permanent: true,
-    },
-    {
-      source: "/blog/insulin-resistance-signs-symptoms",
-      destination: "/blogs/insulin-resistance-signs-symptoms",
-      permanent: true,
-    },
-    {
-      source: "/blogs/could-it-be-insulin-resistance",
-      destination: "/blogs/insulin-resistance-signs-symptoms",
-      permanent: true,
-    },
-    {
-      source: "/case-studies/could-it-be-insulin-resistance",
-      destination: "/blogs/insulin-resistance-signs-symptoms",
-      permanent: true,
-    },
-    {
-      source: "/blogs/hormones-through-the-decades",
-      destination: "/blogs/hormones-through-the-decades-st-louis-mo",
-      permanent: true,
-    },
-    {
-      source: "/blog/hormones-through-the-decades",
-      destination: "/blogs/hormones-through-the-decades-st-louis-mo",
-      permanent: true,
-    },
-    {
-      source: "/case-studies/hormones-through-the-decades",
-      destination: "/blogs/hormones-through-the-decades-st-louis-mo",
-      permanent: true,
-    },
-    {
-      source: "/blogs/how-hormones-change-with-age",
-      destination: "/blogs/hormones-through-the-decades-st-louis-mo",
-      permanent: true,
-    },
-    {
-      source: "/blog/how-hormones-change-with-age",
-      destination: "/blogs/hormones-through-the-decades-st-louis-mo",
-      permanent: true,
-    },
-    {
-      source: "/blogs/inflammation-your-bodys-built-in-alarm-system",
-      destination: "/blogs/understanding-chronic-inflammation",
-      permanent: true,
-    },
-    {
-      source: "/blog/hair-loss-on-a-glp-1-explained",
-      destination: "/blogs/hair-loss-on-a-glp-1-explained",
-      permanent: true,
-    },
-    {
-      source: "/blog/nervous-system-dysregulation-symptoms-causes-healing",
-      destination: "/blogs/nervous-system-dysregulation-symptoms-causes-healing",
-      permanent: true,
-    },
-    {
-      source: "/blog/the-skinny-on-fiber",
-      destination: "/blogs/the-skinny-on-fiber",
-      permanent: true,
-    },
-    {
-      source: "/library/table/the-skinny-on-fiber",
-      destination: "/blogs/the-skinny-on-fiber",
-      permanent: true,
-    },
-    {
-      source: "/blog/all-calories-arent-created-equal",
-      destination: "/blogs/all-calories-arent-created-equal",
-      permanent: true,
-    },
-    {
-      source: "/blog/not-all-preservatives-are-created-equal",
-      destination: "/blogs/not-all-preservatives-are-created-equal",
-      permanent: true,
-    },
-    {
-      source: "/blog/winter-blues-seasonal-mood-changes",
-      destination: "/blogs/winter-blues-seasonal-mood-changes",
-      permanent: true,
-    },
-    {
-      source: "/blog/why-sleep-matters-for-your-health",
-      destination: "/blogs/why-sleep-matters-for-your-health",
-      permanent: true,
-    },
-    {
-      source: "/blog/your-skin-is-talking",
-      destination: "/blogs/your-skin-is-talking",
-      permanent: true,
-    },
-    {
-      source: "/blog/what-is-functional-health",
-      destination: "/blogs/what-is-functional-health",
-      permanent: true,
-    },
+    // Old URLs: one list for both hosts (data/legacy-redirects.json).
+    ...buildLegacyNextRedirects(readLegacyRedirects(appRoot)),
   ];
 }
 

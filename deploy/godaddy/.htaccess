@@ -22,22 +22,9 @@ DirectoryIndex index.html
   RewriteCond %{HTTP:X-Forwarded-Proto} =http
   RewriteRule ^ https://arcwellness.net%{REQUEST_URI} [L,R=301]
 
-  # ——— Legacy redirects (parity with next.config.ts) ———
-  RewriteRule ^book/?$ https://booking.mangomint.com/892312 [L,R=301]
-  RewriteRule ^treatments/nutrient-therapy/?$ /treatments/infusion-therapy/ [L,R=301]
-  RewriteRule ^treatments/daxxify/?$ /treatments/neuromodulators/ [L,R=301]
-  RewriteRule ^treatments/rha/?$ /treatments/dermal-fillers/ [L,R=301]
-  RewriteRule ^case-studies/?$ /library/education/ [L,R=301]
-  RewriteRule ^case-studies/(.+)/?$ /blogs/$1/ [L,R=301]
-  RewriteRule ^blog/insulin-resistance-signs-symptoms/?$ /blogs/insulin-resistance-signs-symptoms/ [L,R=301]
-  RewriteRule ^blogs/could-it-be-insulin-resistance/?$ /blogs/insulin-resistance-signs-symptoms/ [L,R=301]
-  RewriteRule ^case-studies/could-it-be-insulin-resistance/?$ /blogs/insulin-resistance-signs-symptoms/ [L,R=301]
-  RewriteRule ^blogs/hormones-through-the-decades/?$ /blogs/hormones-through-the-decades-st-louis-mo/ [L,R=301]
-  RewriteRule ^blog/hormones-through-the-decades/?$ /blogs/hormones-through-the-decades-st-louis-mo/ [L,R=301]
-  RewriteRule ^case-studies/hormones-through-the-decades/?$ /blogs/hormones-through-the-decades-st-louis-mo/ [L,R=301]
-  RewriteRule ^blogs/how-hormones-change-with-age/?$ /blogs/hormones-through-the-decades-st-louis-mo/ [L,R=301]
-  RewriteRule ^blog/how-hormones-change-with-age/?$ /blogs/hormones-through-the-decades-st-louis-mo/ [L,R=301]
-  RewriteRule ^blogs/inflammation-your-bodys-built-in-alarm-system/?$ /blogs/understanding-chronic-inflammation/ [L,R=301]
+  # ——— Legacy and CMS redirects ———
+  # Written in here by the build (npm run build:godaddy) from data/legacy-redirects.json
+  # and the Sanity redirect documents. Add old URLs to that JSON file, not here.
 
   # ——— Trailing slash for exported folders ( /about → /about/ ) ———
   RewriteCond %{REQUEST_FILENAME} !-f

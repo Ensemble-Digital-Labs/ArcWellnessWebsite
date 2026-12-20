@@ -1,0 +1,178 @@
+{
+  "_readme": [
+    "Permanent (301/308) redirects for old URLs. This is the only list: next.config.ts serves it on Netlify and",
+    "scripts/build-godaddy-static.mjs writes it into the GoDaddy .htaccess. Paths are written without a trailing slash;",
+    "both hosts also accept the slash form. Exact paths always win over the ':slug' patterns, whatever the order here.",
+    "Blog posts renamed in Sanity use the CMS redirect document instead (data/cms-snapshot/redirects.json)."
+  ],
+  "redirects": [
+    {
+      "from": "/book",
+      "to": "https://booking.mangomint.com/892312"
+    },
+    {
+      "from": "/treatments/nutrient-therapy",
+      "to": "/treatments/infusion-therapy"
+    },
+    {
+      "from": "/treatments/daxxify",
+      "to": "/treatments/neuromodulators"
+    },
+    {
+      "from": "/treatments/rha",
+      "to": "/treatments/dermal-fillers"
+    },
+    {
+      "from": "/case-studies",
+      "to": "/library/education"
+    },
+    {
+      "from": "/blog/insulin-resistance-signs-symptoms",
+      "to": "/blogs/insulin-resistance-signs-symptoms"
+    },
+    {
+      "from": "/blogs/could-it-be-insulin-resistance",
+      "to": "/blogs/insulin-resistance-signs-symptoms"
+    },
+    {
+      "from": "/case-studies/could-it-be-insulin-resistance",
+      "to": "/blogs/insulin-resistance-signs-symptoms"
+    },
+    {
+      "from": "/blogs/hormones-through-the-decades",
+      "to": "/blogs/hormones-through-the-decades-st-louis-mo"
+    },
+    {
+      "from": "/blog/hormones-through-the-decades",
+      "to": "/blogs/hormones-through-the-decades-st-louis-mo"
+    },
+    {
+      "from": "/case-studies/hormones-through-the-decades",
+      "to": "/blogs/hormones-through-the-decades-st-louis-mo"
+    },
+    {
+      "from": "/blogs/how-hormones-change-with-age",
+      "to": "/blogs/hormones-through-the-decades-st-louis-mo"
+    },
+    {
+      "from": "/blog/how-hormones-change-with-age",
+      "to": "/blogs/hormones-through-the-decades-st-louis-mo"
+    },
+    {
+      "from": "/blogs/inflammation-your-bodys-built-in-alarm-system",
+      "to": "/blogs/understanding-chronic-inflammation"
+    },
+    {
+      "from": "/blog/hair-loss-on-a-glp-1-explained",
+      "to": "/blogs/hair-loss-on-a-glp-1-explained"
+    },
+    {
+      "from": "/blog/nervous-system-dysregulation-symptoms-causes-healing",
+      "to": "/blogs/nervous-system-dysregulation-symptoms-causes-healing"
+    },
+    {
+      "from": "/blog/the-skinny-on-fiber",
+      "to": "/blogs/the-skinny-on-fiber"
+    },
+    {
+      "from": "/library/table/the-skinny-on-fiber",
+      "to": "/blogs/the-skinny-on-fiber"
+    },
+    {
+      "from": "/blog/all-calories-arent-created-equal",
+      "to": "/blogs/all-calories-arent-created-equal"
+    },
+    {
+      "from": "/blog/not-all-preservatives-are-created-equal",
+      "to": "/blogs/not-all-preservatives-are-created-equal"
+    },
+    {
+      "from": "/blog/winter-blues-seasonal-mood-changes",
+      "to": "/blogs/winter-blues-seasonal-mood-changes"
+    },
+    {
+      "from": "/blog/why-sleep-matters-for-your-health",
+      "to": "/blogs/why-sleep-matters-for-your-health"
+    },
+    {
+      "from": "/blog/your-skin-is-talking",
+      "to": "/blogs/your-skin-is-talking"
+    },
+    {
+      "from": "/blog/what-is-functional-health",
+      "to": "/blogs/what-is-functional-health"
+    },
+    {
+      "from": "/home",
+      "to": "/"
+    },
+    {
+      "from": "/plans",
+      "to": "/programs"
+    },
+    {
+      "from": "/new-page-2",
+      "to": "/treatments"
+    },
+    {
+      "from": "/wellness-therapies",
+      "to": "/treatments"
+    },
+    {
+      "from": "/new-page-1",
+      "to": "/treatments/peptide-therapy"
+    },
+    {
+      "from": "/vitamin-therapy",
+      "to": "/treatments/infusion-therapy"
+    },
+    {
+      "from": "/supplements",
+      "to": "/treatments/supplements"
+    },
+    {
+      "from": "/supplements-1",
+      "to": "/treatments/supplements"
+    },
+    {
+      "from": "/exomind",
+      "to": "/treatments/exomind"
+    },
+    {
+      "from": "/emsella",
+      "to": "/treatments/emsella"
+    },
+    {
+      "from": "/emsculpt-neo",
+      "to": "/treatments/emsculpt-neo"
+    },
+    {
+      "from": "/emface",
+      "to": "/treatments/emface"
+    },
+    {
+      "from": "/exion",
+      "to": "/treatments/exion"
+    },
+    {
+      "from": "/daxxify",
+      "to": "/treatments/neuromodulators"
+    },
+    {
+      "from": "/rha",
+      "to": "/treatments/dermal-fillers"
+    },
+    {
+      "from": "/blog",
+      "to": "/blogs"
+    },
+    {
+      "from": "/case-studies/:slug",
+      "to": "/blogs/:slug"
+    },
+    {
+      "from": "/blog/:slug",
+      "to": "/blogs/:slug"
+    }
+  ]
+}
