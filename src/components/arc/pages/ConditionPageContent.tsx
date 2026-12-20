@@ -113,11 +113,15 @@ function CreamNarrative({
             {section.bullets?.length ? (
               <ul className="mx-auto mt-8 max-w-xl space-y-2.5 text-left">
                 {section.bullets.map((item, i) => (
-                  <ArcTextReveal key={item} variant="body" delayIndex={i}>
-                    <li className="flex gap-2.5 font-sans text-sm text-arc-charcoal/80 sm:text-[0.9375rem]">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-arc-teal-ink" />
-                      <span>{item}</span>
-                    </li>
+                  <ArcTextReveal
+                    key={item}
+                    as="li"
+                    variant="body"
+                    delayIndex={i}
+                    className="flex gap-2.5 font-sans text-sm text-arc-charcoal/80 sm:text-[0.9375rem]"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-arc-teal-ink" />
+                    <span>{item}</span>
                   </ArcTextReveal>
                 ))}
               </ul>

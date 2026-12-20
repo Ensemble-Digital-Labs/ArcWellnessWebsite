@@ -375,17 +375,21 @@ export function FinancingPageContent() {
 
                 <ul className="min-w-0 space-y-4">
                   {patientFi.items.map((item, i) => (
-                    <ArcTextReveal key={item} variant="body" delayIndex={i + 1}>
-                      <li className="flex items-start gap-3 rounded-2xl border border-[#d9b878]/25 bg-white/[0.04] px-5 py-4 sm:gap-4 sm:px-6 sm:py-5">
-                        <Check
-                          className="mt-0.5 size-4 shrink-0 text-[#d9b878] sm:size-5"
-                          strokeWidth={2.25}
-                          aria-hidden
-                        />
-                        <span className={cn("text-left", DARK_BODY_CLASS)}>
-                          {item}
-                        </span>
-                      </li>
+                    <ArcTextReveal
+                      key={item}
+                      as="li"
+                      variant="body"
+                      delayIndex={i + 1}
+                      className="flex items-start gap-3 rounded-2xl border border-[#d9b878]/25 bg-white/[0.04] px-5 py-4 sm:gap-4 sm:px-6 sm:py-5"
+                    >
+                      <Check
+                        className="mt-0.5 size-4 shrink-0 text-[#d9b878] sm:size-5"
+                        strokeWidth={2.25}
+                        aria-hidden
+                      />
+                      <span className={cn("text-left", DARK_BODY_CLASS)}>
+                        {item}
+                      </span>
                     </ArcTextReveal>
                   ))}
                 </ul>
